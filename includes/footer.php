@@ -32,6 +32,7 @@
                 <li><a href="index.php">Início</a></li>
                 <li><a href="planos.php">Nossos Planos</a></li>
                 <li><a href="usuario.php">Área do Aluno</a></li>
+                <li><a href="app.php">Baixar App Android</a></li>
                 <li><a href="sobre.php">Sobre Ryan Borges</a></li>
                 <li><a href="ferramentas.php">Ferramentas</a></li>
             </ul>

@@ -81,6 +81,10 @@ if ($plano_atual === 'pro') {
     </nav>
 
     <div class="aside-footer">
+        <button class="btn-logout hide-in-app" onclick="window.location.href='app.php'">
+            <i class="fa-brands fa-android"></i>
+            <span>Baixar App</span>
+        </button>
         <button class="btn-logout" onclick="window.location.href='index.php'">
             <i class="fa-solid fa-right-from-bracket"></i>
             <span>Voltar ao Inicio</span>

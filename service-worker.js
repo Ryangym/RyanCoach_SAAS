@@ -1,44 +1,78 @@
-const CACHE_NAME = 'ryan-coach-v1';
-const ASSETS_TO_CACHE = [
-  '/',
-  'login.php',
+const CACHE_NAME = 'ryan-coach-v2';
+const OFFLINE_URL = 'offline.html';
+
+const STATIC_ASSETS = [
+  OFFLINE_URL,
   'assets/css/style.css',
-  'assets/css/usuario.css',
   'assets/css/menu.css',
-  'assets/img/icones/favicon.png',
-  'assets/js/navbar.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-  'https://cdn.jsdelivr.net/npm/chart.js'
+  'assets/css/login.css',
+  'assets/img/icones/icon-192.png',
+  'assets/img/icones/icon-512.png',
+  'assets/img/icones/icon-nav.png'
 ];
 
-// 1. Instalação: Cacheia arquivos estáticos
+// 1. Instalação: faz cache apenas dos recursos estáticos essenciais (resiliente)
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+      return Promise.allSettled(
+        STATIC_ASSETS.map((url) => cache.add(url))
+      );
+    }).then(() => self.skipWaiting())
   );
 });
 
-// 2. Ativação: Limpa caches antigos se mudar a versão
+// 2. Ativação: remove caches antigos e assume controle imediato
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keyList) => {
-      return Promise.all(keyList.map((key) => {
-        if (key !== CACHE_NAME) {
-          return caches.delete(key);
-        }
-      }));
-    })
+      return Promise.all(
+        keyList.map((key) => {
+          if (key !== CACHE_NAME) {
+            return caches.delete(key);
+          }
+        })
+      );
+    }).then(() => self.clients.claim())
   );
 });
 
-// 3. Interceptação (Fetch): Estratégia Network First (Rede Primeiro)
-// Tenta pegar da internet (para ter dados frescos do banco). Se falhar (offline), tenta o cache.
+// 3. Interceptação (Fetch)
 self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  // Nunca intercepta POST/PUT/DELETE, downloads de APK, actions ou endpoints AJAX
+  if (
+    req.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    url.pathname.includes('/actions/') ||
+    url.pathname.includes('/ajax/') ||
+    url.pathname.includes('/downloads/') ||
+    url.pathname.endsWith('.apk') ||
+    url.pathname.endsWith('baixar_apk.php')
+  ) {
+    return;
+  }
+
+  // Navegação de páginas PHP: sempre busca dados frescos na rede; se offline, mostra offline.html
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).catch(() => caches.match(OFFLINE_URL))
+    );
+    return;
+  }
+
+  // Arquivos estáticos (CSS, JS, imagens, fontes): Network First com fallback para cache
   event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request);
-    })
+    fetch(req)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(req))
   );
 });

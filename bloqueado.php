@@ -1,5 +1,5 @@
-<?php 
-session_start(); 
+<?php
+require_once 'includes/session.php';
 // Se o usuário tentar acessar essa página direto sem estar logado, manda pro login
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");

@@ -15,11 +15,16 @@ Options -Indexes
 # Oculta assinatura do servidor (Evita expor versão do Apache/PHP)
 ServerSignature Off
 
-# Bloqueia acesso a arquivos sensíveis (.git, .env, .htaccess, etc)
-<FilesMatch "^\.">
+# Bloqueia acesso a arquivos sensíveis (.git, .env, .htaccess, etc), mas permite .well-known
+<FilesMatch "^\.(?!well-known)">
     Order allow,deny
     Deny from all
 </FilesMatch>
+
+# Tipo MIME oficial para download direto do App Android (.apk)
+<IfModule mod_mime.c>
+    AddType application/vnd.android.package-archive .apk
+</IfModule>
 
 # ----------------------------------------------------------------------
 # 3. CACHE INTELIGENTE (Modo Desenvolvimento/Teste)

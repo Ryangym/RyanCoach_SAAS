@@ -36,14 +36,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import java.io.File
 import java.io.FileOutputStream
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var topProgressBar: ProgressBar
     private lateinit var splashOverlay: LinearLayout
     private lateinit var offlineOverlay: LinearLayout
@@ -87,7 +85,6 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         webView = findViewById(R.id.webView)
-        swipeRefresh = findViewById(R.id.swipeRefresh)
         topProgressBar = findViewById(R.id.topProgressBar)
         splashOverlay = findViewById(R.id.splashOverlay)
         offlineOverlay = findViewById(R.id.offlineOverlay)
@@ -107,7 +104,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        setupSwipeRefresh()
         setupWebView()
         setupBackNavigation()
 
@@ -119,30 +115,6 @@ class MainActivity : AppCompatActivity() {
         } else {
             hideSplash()
             offlineOverlay.visibility = View.VISIBLE
-        }
-    }
-
-    private fun setupSwipeRefresh() {
-        swipeRefresh.setColorSchemeColors(
-            ContextCompat.getColor(this, R.color.rc_gold),
-            ContextCompat.getColor(this, R.color.rc_red)
-        )
-        swipeRefresh.setProgressBackgroundColorSchemeColor(
-            ContextCompat.getColor(this, R.color.rc_bg_dark)
-        )
-        swipeRefresh.setOnRefreshListener {
-            if (isNetworkAvailable()) {
-                offlineOverlay.visibility = View.GONE
-                webView.reload()
-            } else {
-                swipeRefresh.isRefreshing = false
-                offlineOverlay.visibility = View.VISIBLE
-            }
-        }
-
-        // Ativa o pull-to-refresh apenas quando a página estiver no topo
-        webView.viewTreeObserver.addOnScrollChangedListener {
-            swipeRefresh.isEnabled = (webView.scrollY == 0 && customView == null)
         }
     }
 
@@ -208,7 +180,6 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 topProgressBar.visibility = View.GONE
-                swipeRefresh.isRefreshing = false
                 if (!pageHasError) {
                     offlineOverlay.visibility = View.GONE
                 }
@@ -225,7 +196,6 @@ class MainActivity : AppCompatActivity() {
                 super.onReceivedError(view, request, error)
                 if (request?.isForMainFrame == true) {
                     pageHasError = true
-                    swipeRefresh.isRefreshing = false
                     topProgressBar.visibility = View.GONE
                     hideSplash()
                     offlineOverlay.visibility = View.VISIBLE
@@ -292,14 +262,14 @@ class MainActivity : AppCompatActivity() {
                 customViewCallback = callback
                 fullscreenContainer.addView(view)
                 fullscreenContainer.visibility = View.VISIBLE
-                swipeRefresh.visibility = View.GONE
+                webView.visibility = View.GONE
             }
 
             override fun onHideCustomView() {
                 val view = customView ?: return
                 fullscreenContainer.removeView(view)
                 fullscreenContainer.visibility = View.GONE
-                swipeRefresh.visibility = View.VISIBLE
+                webView.visibility = View.VISIBLE
                 customViewCallback?.onCustomViewHidden()
                 customView = null
                 customViewCallback = null

@@ -13,6 +13,9 @@ on:
       - 'android-app/**'
       - '.github/workflows/build-android-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -76,9 +79,22 @@ jobs:
 
       - name: Preparar arquivo final ryan-coach.apk
         run: |
-          mkdir -p dist-apk
+          mkdir -p dist-apk downloads
           cp android-app/app/build/outputs/apk/release/app-release.apk dist-apk/ryan-coach.apk
-          ls -lh dist-apk/ryan-coach.apk
+          cp android-app/app/build/outputs/apk/release/app-release.apk downloads/ryan-coach.apk
+          ls -lh downloads/ryan-coach.apk
+
+      - name: Salvar downloads/ryan-coach.apk no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f downloads/ryan-coach.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Atualizar downloads/ryan-coach.apk automaticamente [skip ci]"
+            git push origin HEAD
+          else
+            echo "Nenhuma alteração no APK."
+          fi
 
       - name: Disponibilizar ryan-coach.apk para download
         uses: actions/upload-artifact@v4

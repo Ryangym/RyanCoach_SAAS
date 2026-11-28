@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rc_bg_dark">#141414</color>
+    <color name="rc_bg_black">#050505</color>
+    <color name="rc_gold">#FFBA42</color>
+    <color name="rc_gold_deep">#D4AF37</color>
+    <color name="rc_red">#CE1111</color>
+    <color name="rc_white">#FFFFFF</color>
+    <color name="rc_gray">#B0B0B0</color>
+</resources>

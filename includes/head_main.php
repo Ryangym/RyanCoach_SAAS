@@ -29,9 +29,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ryan Coach">
-<link rel="apple-touch-icon" href="assets/img/icones/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/icones/apple-touch-icon.png">
+
+<style>
+    /* Oculta banners e botões de download do App quando o usuário já está dentro do App/PWA */
+    html.is-ryan-app .hide-in-app {
+        display: none !important;
+    }
+</style>
 
 <script>
+    (function () {
+        const isApk = /RyanCoachApp/i.test(navigator.userAgent || '');
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        window.isRyanCoachApp = isApk || isStandalone;
+        if (window.isRyanCoachApp) {
+            document.documentElement.classList.add('is-ryan-app');
+        }
+    })();
+
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('service-worker.js')

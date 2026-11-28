@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ryan Coach</string>
+    <string name="loading_text">Carregando seu painel…</string>
+    <string name="offline_title">Sem conexão com a internet</string>
+    <string name="offline_subtitle">Verifique seu Wi-Fi ou dados móveis para acessar seus treinos, dietas e avaliações no Ryan Coach.</string>
+    <string name="retry_button">Tentar novamente</string>
+    <string name="press_back_again">Pressione voltar novamente para sair</string>
+    <string name="download_started">Download iniciado…</string>
+    <string name="download_saved">Arquivo salvo em Downloads: %1$s</string>
+    <string name="download_error">Não foi possível salvar o arquivo.</string>
+    <string name="choose_file">Selecionar foto ou arquivo</string>
+</resources>

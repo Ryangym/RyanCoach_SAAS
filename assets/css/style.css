@@ -711,6 +711,70 @@ body.saas-body {
 }
 
 /* =========================================
+   SEÇÃO BAIXAR APP ANDROID
+   ========================================= */
+.section-app-download {
+    padding: 70px 20px;
+    background: linear-gradient(180deg, #050505 0%, #0d0909 50%, #050505 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.app-download-box {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: rgba(18, 18, 18, 0.92);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 22px;
+    padding: 36px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.app-pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #9be870;
+    background: rgba(61, 220, 132, 0.12);
+    border: 1px solid rgba(61, 220, 132, 0.35);
+    margin-bottom: 12px;
+}
+.app-download-info h2 {
+    font-size: 1.9rem;
+    text-transform: uppercase;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+.app-download-info p {
+    color: var(--text-gray);
+    font-size: 0.98rem;
+    line-height: 1.6;
+    max-width: 580px;
+}
+.app-download-cta .btn-cta-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+@media (min-width: 768px) {
+    .app-download-box {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+        padding: 40px 44px;
+    }
+}
+
+/* =========================================
    CTA FINAL
    ========================================= */
 .section-cta-final {

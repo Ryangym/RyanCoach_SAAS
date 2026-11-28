@@ -1,10 +1,5 @@
 <?php
-// 1. Aumenta o tempo da sessão para 30 dias (Para não deslogar ao fechar o app)
-// 2592000 segundos = 30 dias
-ini_set('session.gc_maxlifetime', 2592000);
-session_set_cookie_params(2592000);
-
-session_start();
+require_once 'includes/session.php';
 
 // 2. Verifica se o usuário JÁ está logado
 if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {

@@ -1,0 +1,39 @@
+<?php
+/**
+ * Sessão persistente (30 dias) compartilhada entre Site, PWA e App Android.
+ */
+if (session_status() === PHP_SESSION_NONE) {
+    $tempo_sessao = 2592000; // 30 dias em segundos
+
+    ini_set('session.gc_maxlifetime', (string)$tempo_sessao);
+    ini_set('session.cookie_lifetime', (string)$tempo_sessao);
+
+    $is_https = (
+        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+        (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443) ||
+        (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+    );
+
+    session_set_cookie_params([
+        'lifetime' => $tempo_sessao,
+        'path'     => '/',
+        'domain'   => '',
+        'secure'   => $is_https,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+
+    session_start();
+
+    // Renova a validade do cookie para usuários ativos (mantém o aluno logado no App)
+    if (isset($_SESSION['user_id']) && !headers_sent()) {
+        setcookie(session_name(), session_id(), [
+            'expires'  => time() + $tempo_sessao,
+            'path'     => '/',
+            'domain'   => '',
+            'secure'   => $is_https,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+}

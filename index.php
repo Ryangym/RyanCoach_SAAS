@@ -45,7 +45,7 @@ require_once 'includes/head_main.php';
                 </p>
                 <div class="hero-actions">
                     <a href="planos.php" class="btn-cta-gold pulse-animation">COMEÇAR AGORA</a>
-                    <a href="#features" class="btn-link-sec">Ver Funcionalidades</a>
+                    <a href="app.php" class="btn-link-sec hide-in-app"><i class="fa-brands fa-android"></i> Baixar App Android</a>
                 </div>
             </div>
 
@@ -289,6 +289,23 @@ Só tenho a agradecer, tem me incentivado pra caramba"</p>
                     </div>
                     <p>"O site é bem completo, você consegue entender fácil como ele funciona, ajuda bastante na hora de lembrar cargas e as reps que falta, o site é excelente"</p>
                 </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-app-download hide-in-app" id="baixar-app">
+        <div class="container">
+            <div class="app-download-box">
+                <div class="app-download-info">
+                    <span class="app-pill-tag"><i class="fa-brands fa-android"></i> APP ANDROID (.APK)</span>
+                    <h2>Leve o <span class="text-gold">Ryan Coach</span> para a academia</h2>
+                    <p>Baixe o aplicativo oficial para Android e acesse seus treinos, cargas, dietas e gráficos em tela cheia, totalmente sincronizado com sua conta do site.</p>
+                </div>
+                <div class="app-download-cta">
+                    <a href="app.php" class="btn-cta-gold">
+                        <i class="fa-brands fa-android"></i> BAIXAR APP ANDROID
+                    </a>
+                </div>
             </div>
         </div>
     </section>

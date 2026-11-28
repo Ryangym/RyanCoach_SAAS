@@ -1,0 +1,104 @@
+name: Gerar APK Android (Ryan Coach)
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: 'URL inicial da plataforma que o App vai abrir'
+        required: false
+        default: 'https://ryanborges.com/login.php'
+        type: string
+  push:
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/build-android-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Preparar assinatura do APK (Release)
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ryancoach-release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/ryancoach-release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASS=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS_VAL=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASS=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "Usando keystore oficial configurada nos Secrets do GitHub."
+          else
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/ryancoach-temp.jks" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias ryancoach \
+              -storepass ryancoach123 \
+              -keypass ryancoach123 \
+              -dname "CN=Ryan Coach, OU=App, O=Ryan Borges, L=Brasil, ST=MG, C=BR"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/ryancoach-temp.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASS=ryancoach123" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS_VAL=ryancoach" >> "$GITHUB_ENV"
+            echo "KEY_PASS=ryancoach123" >> "$GITHUB_ENV"
+            echo "Aviso: usando assinatura gerada automaticamente. Configure os Secrets para manter a mesma assinatura entre atualizações."
+          fi
+
+      - name: Compilar RyanCoach.apk
+        working-directory: android-app
+        env:
+          RYANCOACH_KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
+          RYANCOACH_KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASS }}
+          RYANCOACH_KEY_ALIAS: ${{ env.KEY_ALIAS_VAL }}
+          RYANCOACH_KEY_PASSWORD: ${{ env.KEY_PASS }}
+          APP_URL_INPUT: ${{ inputs.app_url }}
+        run: |
+          APP_URL="${APP_URL_INPUT:-https://ryanborges.com/login.php}"
+          gradle assembleRelease -PAPP_URL="$APP_URL" --no-daemon
+
+      - name: Preparar arquivo final ryan-coach.apk
+        run: |
+          mkdir -p dist-apk downloads
+          cp android-app/app/build/outputs/apk/release/app-release.apk dist-apk/ryan-coach.apk
+          cp android-app/app/build/outputs/apk/release/app-release.apk downloads/ryan-coach.apk
+          ls -lh downloads/ryan-coach.apk
+
+      - name: Salvar downloads/ryan-coach.apk no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f downloads/ryan-coach.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Atualizar downloads/ryan-coach.apk automaticamente [skip ci]"
+            git push origin HEAD
+          else
+            echo "Nenhuma alteração no APK."
+          fi
+
+      - name: Disponibilizar ryan-coach.apk para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: RyanCoach-APK
+          path: dist-apk/ryan-coach.apk
+          retention-days: 90

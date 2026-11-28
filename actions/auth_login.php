@@ -2,7 +2,7 @@
 // Limpa qualquer lixo antes do JSON
 ob_start();
 
-session_start();
+require_once '../includes/session.php';
 require_once '../config/db_connect.php';
 
 header('Content-Type: application/json');

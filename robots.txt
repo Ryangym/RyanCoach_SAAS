@@ -1,0 +1,35 @@
+# ----------------------------------------------------------------------
+#  robots.txt — Área pública (ryanborges.com)
+# ----------------------------------------------------------------------
+# Só o que é público deve ser indexado.
+# Login, painéis, endpoints e arquivos internos ficam fora do Google.
+#
+# Obs: o subdomínio de teste é bloqueado por conta própria, em duas camadas:
+#   1. .htaccess  -> header "X-Robots-Tag: noindex" + senha de acesso
+#   2. o próprio Apache do subdomínio pode ter um robots.txt separado
+
+User-agent: *
+Allow: /
+
+# Área logada
+Disallow: /login.php
+Disallow: /usuario.php
+Disallow: /coach.php
+Disallow: /admin.php
+Disallow: /bloqueado.php
+Disallow: /verificar_plano.php
+
+# Endpoints internos
+Disallow: /actions/
+Disallow: /ajax/
+Disallow: /helpers/
+Disallow: /config/
+Disallow: /includes/
+
+# Arquivos e dados
+Disallow: /downloads/
+Disallow: /assets/uploads/
+Disallow: /_docs/
+Disallow: /_migracoes/
+
+Sitemap: https://ryanborges.com/sitemap.xml

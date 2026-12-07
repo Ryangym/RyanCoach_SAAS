@@ -2,10 +2,6 @@
 if(session_status() === PHP_SESSION_NONE) session_start();
 require_once '../config/db_connect.php';
 require_once __DIR__ . '/../helpers/csrf.php';
-require_once __DIR__ . '/../helpers/flags.php';
-
-// Nome da marca no ambiente atual (Ryan Coach / AtletaMacro)
-$__nome_app = nome_app();
 
 // ===== SEGURANÇA: exige sessão válida =====
 if (empty($_SESSION['user_id'])) {
@@ -2251,7 +2247,7 @@ switch ($pagina) {
                         </div>
                         <h1><strong id="render-aluno-nome">NOME DO ALUNO</strong></h1>
                         <div class="sh-logo">
-                            <img src="assets/img/icones/icon-nav.png" alt="' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . '">
+                            <img src="assets/img/icones/icon-nav.png" alt="Ryan Coach">
                         </div>
                     </div>
                     <div id="pdf-container-treinos"></div>
@@ -2276,7 +2272,7 @@ switch ($pagina) {
                         </div>
                     </div>
                     <div id="pdf-container-micros"></div>
-                    <div class="sheet-footer">Gerado por ' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . ' App</div>
+                    <div class="sheet-footer">Gerado por Ryan Coach App</div>
                 </div>
             </div>
 
@@ -3663,7 +3659,7 @@ switch ($pagina) {
                     </div>
                 </div>
                 
-                <div style="text-align:center; margin-top:40px; color:#444; font-size:0.7rem;"><p>' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . ' App v1.0</p></div>
+                <div style="text-align:center; margin-top:40px; color:#444; font-size:0.7rem;"><p>Ryan Coach App v1.0</p></div>
                 
                 <div id="modalVincularCoach" class="modal-overlay" style="display:none;">
                     <div class="modal-content" style="max-width:400px; text-align:center;">

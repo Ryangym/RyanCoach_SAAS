@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ryan-coach-v3'; // v3: troca de nome (AtletaMacro) — força atualizar o cache
+const CACHE_NAME = 'ryan-coach-v2';
 const OFFLINE_URL = 'offline.html';
 
 const STATIC_ASSETS = [

@@ -1,11 +1,6 @@
 <?php
 if(session_status() === PHP_SESSION_NONE) session_start();
 
-require_once __DIR__ . '/../helpers/flags.php';
-
-// Nome da marca no ambiente atual (Ryan Coach / AtletaMacro)
-$__nome_app = nome_app();
-
 // ===== SEGURANÇA: apenas administradores podem carregar este conteúdo =====
 if (!isset($_SESSION['user_id']) || ($_SESSION['tipo_conta'] ?? '') !== 'admin') {
     http_response_code(403);
@@ -2563,7 +2558,7 @@ require_once __DIR__ . '/../helpers/csrf.php';
                             </div>
                             <h1><strong id="render-aluno-nome">NOME DO ALUNO</strong></h1>
                             <div class="sh-logo">
-                                <img src="assets/img/icones/icon-nav.png" alt="' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . '">
+                                <img src="assets/img/icones/icon-nav.png" alt="Ryan Coach">
                             </div>
                         </div>
                         <div id="pdf-container-treinos"></div>
@@ -2592,7 +2587,7 @@ require_once __DIR__ . '/../helpers/csrf.php';
                         <div id="pdf-container-micros"></div>
 
                         <div class="sheet-footer">
-                            Gerado por ' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . ' App
+                            Gerado por Ryan Coach App
                         </div>
                     </div>
                 </div>

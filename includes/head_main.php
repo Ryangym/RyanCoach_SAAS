@@ -5,10 +5,6 @@
 <?php
 // --- PROTEÇÃO CSRF (segurança dos formulários) ---
 require_once __DIR__ . '/../helpers/csrf.php';
-// --- NOME DA MARCA no ambiente atual (Ryan Coach / AtletaMacro) ---
-require_once __DIR__ . '/../helpers/flags.php';
-$__nome_app = nome_app();
-$__nome_app_curto = nome_app_curto();
 ?>
 <meta name="csrf-token" content="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
 <script>
@@ -17,9 +13,9 @@ $__nome_app_curto = nome_app_curto();
 </script>
 <script src="assets/js/jquery_shim.js"></script>
 
-<title><?= htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') ?> App | O Melhor Software de Gerenciamento de Treinos por Ryan Borges</title>
+<title>Ryan Coach App | O Melhor Software de Gerenciamento de Treinos por Ryan Borges</title>
 
-<meta name="description" content="Organize e potencialize seus resultados com o <?= htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') ?> App. O sistema definitivo criado por Ryan Borges para gestão de treinos, histórico, evolução.">
+<meta name="description" content="Organize e potencialize seus resultados com o Ryan Coach App. O sistema definitivo criado por Ryan Borges para gestão de treinos, histórico, evolução.">
 
 <!-- AJAX CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -36,20 +32,14 @@ $__nome_app_curto = nome_app_curto();
 <!-- _____________________________ FIM FONTES____________________________________ -->
 
 <!-- _____________________________ APP ____________________________________ -->
-<?php
-// Manifest de acordo com a marca do ambiente.
-// O manifest novo mantém id/start_url/scope/ícones IDÊNTICOS ao antigo —
-// só muda o nome que aparece embaixo do ícone na tela inicial.
-$__manifest = usar_nome_novo() ? 'manifest-atletamacro.json' : 'manifest.json';
-?>
-<link rel="manifest" href="<?= htmlspecialchars($__manifest, ENT_QUOTES, 'UTF-8') ?>">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#FFBA42">
 
 <meta name="mobile-web-app-capable" content="yes">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars($__nome_app_curto, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="apple-mobile-web-app-title" content="Ryan Coach">
 <link rel="apple-touch-icon" href="assets/img/icones/apple-touch-icon.png">
 
 <style>

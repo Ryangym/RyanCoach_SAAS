@@ -1,7 +1,6 @@
 <?php
 // planos.php - Tabela de Preços SaaS
 require_once 'includes/head_main.php';
-require_once __DIR__ . '/helpers/flags.php';
 ?>
 <head>
     <link rel="stylesheet" href="assets/css/menu.css">
@@ -12,8 +11,8 @@ require_once __DIR__ . '/helpers/flags.php';
     <a href="index.php">
         <nav class="saas-nav">
             <div class="logo-container">
-                <img src="assets/img/icones/icon-nav.png" alt="<?= htmlspecialchars(nome_app(), ENT_QUOTES, 'UTF-8') ?>">
-                <span class="title"><?= htmlspecialchars(nome_app(), ENT_QUOTES, 'UTF-8') ?></span>
+                <img src="assets/img/icones/icon-nav.png" alt="Ryan Coach">
+                <span class="title">Ryan Coach</span>
             </div>
             <a href="login.php" class="btn-login-nav">ENTRAR</a>
         </nav>

@@ -1,6 +1,5 @@
 <?php
 require_once 'includes/session.php';
-require_once __DIR__ . '/helpers/flags.php';
 require_once 'config/db_connect.php';
 require_once 'verificar_plano.php';
 
@@ -47,7 +46,7 @@ if ($dados_usuario['data_expiracao_plano']) {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <title>Usuário - <?= htmlspecialchars(nome_app(), ENT_QUOTES, 'UTF-8') ?></title>
+    <title>Usuário - Ryan Coach</title>
     
     <link rel="stylesheet" href="assets/css/user.css">
     <link rel="stylesheet" href="assets/css/atleta.css">

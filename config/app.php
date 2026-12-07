@@ -6,7 +6,7 @@
  *
  *  ESTE É O ARQUIVO QUE VOCÊ EDITA PARA MUDAR O NOME DA PLATAFORMA.
  *  Nenhum outro arquivo precisa ser tocado para renomear: as telas leem
- *  os valores daqui através de nome_app() (helpers/flags.php).
+ *  os valores daqui (via as constantes definidas em config/db_connect.php).
  *
  *  ⚠️ O QUE NUNCA DEVE MUDAR (quebra quem já instalou o app):
  *     - manifest.json  -> id / start_url / scope
@@ -17,23 +17,6 @@
  *  Sempre que mudar 'nome', atualize também:
  *     manifest.json (name / short_name)
  *     android-app/app/src/main/res/values/strings.xml
- *
- *  ---------------------------------------------------------------------------
- *  NOME ANTIGO x NOME NOVO (renomeação em andamento)
- *  ---------------------------------------------------------------------------
- *  O app está migrando de "Ryan Coach" para "AtletaMacro". A troca NÃO é
- *  feita aqui: quem decide qual nome cada ambiente vê é a flag
- *  'nova_identidade' em config/features.php, lida por nome_app().
- *
- *      'nome' / 'nome_curto'  -> nome NOVO (destino)
- *      'nome_legado'          -> nome ANTIGO (enquanto a virada não acontece)
- *
- *  Com 'nova_identidade' => 'auto' (o padrão de hoje):
- *      localhost / subdomínio de teste  -> mostra "AtletaMacro"
- *      site oficial (produção)          -> continua "Ryan Coach"
- *
- *  No dia da virada, basta trocar 'auto' por 'novo' em config/features.php.
- *  Nada disso mexe em banco de dados.
  */
 
 return [
@@ -41,9 +24,8 @@ return [
     // ------------------------------------------------------------------
     //  IDENTIDADE
     // ------------------------------------------------------------------
-    'nome'        => 'AtletaMacro',
-    'nome_curto'  => 'AtletaMacro',
-    'nome_legado' => 'Ryan Coach',
+    'nome'        => 'Ryan Coach',
+    'nome_curto'  => 'Ryan Coach',
     'slogan'      => 'A Evolução é Método',
     'autor'       => 'Ryan Borges',
     'descricao'   => 'Sistema de gerenciamento de treinos, dietas, periodização e evolução física.',
@@ -77,9 +59,7 @@ return [
     //  APK / DISTRIBUIÇÃO
     // ------------------------------------------------------------------
     'apk' => [
-        // O CAMINHO do arquivo não muda (o download já publicado depende dele).
         'arquivo'      => 'downloads/ryan-coach.apk',
-        // Nome que aparece no download: acompanha a marca nova.
-        'nome_download' => 'AtletaMacro.apk',
+        'nome_download' => 'RyanCoach.apk',
     ],
 ];

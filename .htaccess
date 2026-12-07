@@ -88,22 +88,3 @@ RedirectMatch 404 ^/helpers/.*$
 # Se der erro 404 ou 500, o usuário não vê aquela tela feia do servidor
 # ErrorDocument 404 /404.php
 # ErrorDocument 500 /500.php
-# ----------------------------------------------------------------------
-# 5. AMBIENTE DE TESTE / HOMOLOGAÇÃO
-# ----------------------------------------------------------------------
-# Este bloco só se aplica quando quem acessa chegou pelo subdomínio de teste.
-# Ele pede login e senha do navegador ANTES de qualquer coisa, e impede
-# que o Google indexe o ambiente de teste.
-
-<If "%{HTTP_HOST} =~ /^(teste|staging|homolog|beta)\./i">
-    # --- Proteção por senha (troque o caminho e as credenciais) ---
-    AuthType Basic
-    AuthName "Ambiente de teste - acesso restrito"
-    AuthUserFile /home/u231438946/.htpasswd_teste
-    Require valid-user
-
-    # --- Não indexar no Google ---
-    <IfModule mod_headers.c>
-        Header always set X-Robots-Tag "noindex, nofollow, noarchive"
-    </IfModule>
-</If>

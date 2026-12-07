@@ -1,0 +1,33 @@
+# ============================================================================
+#  .htaccess PARA O SUBDOMÍNIO DE TESTE
+# ============================================================================
+#
+#  COMO USAR (quando for configurar o teste.ryanborges.com):
+#
+#  1. No Gerenciador de Arquivos do Hostinger, entre em:  public_html/teste/
+#  2. Crie (ou edite) o arquivo  .htaccess  dentro dessa pasta
+#  3. Cole o conteúdo abaixo
+#  4. Crie o arquivo de senha: hPanel > Segurança > Proteção de senha
+#     (ou gere um .htpasswd e ajuste o caminho na linha AuthUserFile)
+#
+#  POR QUE ISSO FICA AQUI E NÃO NO .htaccess PRINCIPAL:
+#  A diretiva <If> exige Apache 2.4. Se o servidor fosse 2.2, o arquivo
+#  principal quebraria e derrubaria o site INTEIRO (erro 500), não só o teste.
+#  Dentro da pasta do subdomínio, o risco fica isolado.
+# ============================================================================
+
+# --- Exige senha antes de qualquer coisa ---
+AuthType Basic
+AuthName "Ambiente de teste - acesso restrito"
+AuthUserFile /home/u231438946/.htpasswd_teste
+Require valid-user
+
+# --- Não indexar no Google ---
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>
+
+# --- Tipo MIME do APK (cópia do principal, caso o subdomínio sirva o app) ---
+<IfModule mod_mime.c>
+    AddType application/vnd.android.package-archive .apk
+</IfModule>

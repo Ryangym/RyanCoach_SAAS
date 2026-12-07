@@ -24,7 +24,7 @@
 return [
 
     // Layout novo (visual reformulado) — ainda não implementado
-    'layout_v2' => true,   // VISUAL NOVO DO TOPO DA LANDING — desligue para voltar ao original
+    'layout_v2' => false,  // hero novo da landing: descartado por enquanto (visual nao aprovado)
 
     // Aplicar o novo nome/marca em todas as telas
     'nova_identidade' => false,

@@ -25,14 +25,11 @@ $mostrar_aviso_ambiente = eh_ambiente_de_desenvolvimento();
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/menu.css">
 
-<?php if (feature_ligada('layout_v2')): ?>
 <style>
 /* =====================================================================
-   LAYOUT V2 — topo da landing page
-   Só é carregado quando a flag 'layout_v2' está ligada.
-   Desligar a flag = volta exatamente ao visual anterior.
+   FAIXA DE AMBIENTE — aparece apenas em local/teste
+   (em produção nada é exibido; estes estilos simplesmente não são usados)
    ===================================================================== */
-
 /* --- Faixa de ambiente (aparece só em local/teste) --- */
 .faixa-ambiente{
     position:fixed; top:0; left:0; right:0; z-index:99999;
@@ -47,181 +44,7 @@ $mostrar_aviso_ambiente = eh_ambiente_de_desenvolvimento();
 }
 @media(max-width:520px){ .faixa-ambiente{font-size:.68rem; padding:6px 8px;} }
 body:has(.faixa-ambiente) .saas-nav{ margin-top:32px; }
-
-/* --- HERO V2 --- */
-.hero-v2{
-    position:relative;
-    padding:150px 0 110px;
-    overflow:hidden;
-}
-.hero-v2::before{
-    content:'';
-    position:absolute; inset:0;
-    background:
-        radial-gradient(ellipse 70% 55% at 50% -10%, rgba(255,186,66,.16), transparent 62%),
-        radial-gradient(ellipse 45% 40% at 88% 25%, rgba(206,17,17,.10), transparent 65%);
-    pointer-events:none;
-}
-.hero-v2 .hero-grid{
-    position:relative;
-    display:grid;
-    grid-template-columns:1.08fr .92fr;
-    gap:64px;
-    align-items:center;
-    max-width:1180px;
-    margin:0 auto;
-    padding:0 24px;
-}
-
-/* Selo */
-.hero-v2 .selo{
-    display:inline-flex; align-items:center; gap:8px;
-    border:1px solid rgba(255,186,66,.32);
-    background:rgba(255,186,66,.07);
-    color:#FFBA42;
-    font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
-    padding:7px 15px; border-radius:999px; margin-bottom:26px;
-}
-.hero-v2 .selo i{ font-size:.7rem; }
-
-/* Título */
-.hero-v2 h1{
-    font-size:clamp(2.3rem,5vw,3.65rem);
-    line-height:1.06;
-    letter-spacing:-.022em;
-    margin:0 0 22px;
-    color:#fff;
-}
-.hero-v2 h1 .linha-2{
-    display:block;
-    background:linear-gradient(96deg,#FFBA42,#ffd98a 45%,#d4af37);
-    -webkit-background-clip:text; background-clip:text;
-    -webkit-text-fill-color:transparent;
-}
-.hero-v2 .subtitulo{
-    font-size:1.06rem; line-height:1.68; color:#a8a8a8;
-    max-width:510px; margin:0 0 34px;
-}
-
-/* Números */
-.hero-v2 .numeros{
-    display:flex; gap:34px; margin:0 0 36px; flex-wrap:wrap;
-}
-.hero-v2 .numeros .num strong{
-    display:block; font-size:1.6rem; color:#FFBA42; line-height:1.1; font-weight:800;
-}
-.hero-v2 .numeros .num span{
-    font-size:.72rem; color:#777; letter-spacing:.1em; text-transform:uppercase;
-}
-
-/* Botões */
-.hero-v2 .acoes{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
-.hero-v2 .btn-v2-principal{
-    display:inline-flex; align-items:center; gap:10px;
-    background:linear-gradient(135deg,#FFBA42,#e8a52f);
-    color:#141414; font-weight:800; font-size:.95rem; letter-spacing:.02em;
-    padding:16px 32px; border-radius:12px; text-decoration:none;
-    box-shadow:0 12px 34px rgba(255,186,66,.26);
-    transition:transform .19s ease, box-shadow .19s ease;
-}
-.hero-v2 .btn-v2-principal:hover{
-    transform:translateY(-2px);
-    box-shadow:0 18px 42px rgba(255,186,66,.36);
-}
-.hero-v2 .btn-v2-secundario{
-    display:inline-flex; align-items:center; gap:9px;
-    border:1px solid rgba(255,255,255,.16);
-    color:#dcdcdc; font-weight:600; font-size:.92rem;
-    padding:15px 26px; border-radius:12px; text-decoration:none;
-    transition:.19s ease;
-}
-.hero-v2 .btn-v2-secundario:hover{
-    border-color:rgba(255,186,66,.5); color:#FFBA42;
-    background:rgba(255,186,66,.05);
-}
-
-/* --- Cartão de destaque visual --- */
-.hero-v2 .cartao-visual{
-    position:relative;
-    border-radius:22px;
-    border:1px solid rgba(255,255,255,.09);
-    background:linear-gradient(160deg,rgba(32,32,32,.94),rgba(14,14,14,.97));
-    padding:26px;
-    box-shadow:0 34px 80px rgba(0,0,0,.62);
-}
-.hero-v2 .cartao-visual::after{
-    content:'';
-    position:absolute; inset:-1px; border-radius:22px; pointer-events:none;
-    background:linear-gradient(135deg,rgba(255,186,66,.30),transparent 42%,transparent 62%,rgba(206,17,17,.22));
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor; mask-composite:exclude;
-    padding:1px;
-}
-.hero-v2 .cv-topo{
-    display:flex; justify-content:space-between; align-items:center;
-    padding-bottom:16px; margin-bottom:18px;
-    border-bottom:1px solid rgba(255,255,255,.07);
-}
-.hero-v2 .cv-topo .cv-titulo{
-    font-size:.68rem; letter-spacing:.16em; text-transform:uppercase; color:#6f6f6f;
-}
-.hero-v2 .cv-topo .cv-status{
-    display:inline-flex; align-items:center; gap:6px;
-    font-size:.68rem; letter-spacing:.08em; text-transform:uppercase;
-    color:#2ecc71; background:rgba(46,204,113,.1);
-    border:1px solid rgba(46,204,113,.24);
-    padding:4px 11px; border-radius:999px;
-}
-.hero-v2 .cv-status .ponto{
-    width:6px; height:6px; border-radius:50%; background:#2ecc71;
-    animation:pulsar-ponto 2s ease-in-out infinite;
-}
-@keyframes pulsar-ponto{
-    0%,100%{opacity:1; transform:scale(1);}
-    50%{opacity:.35; transform:scale(.82);}
-}
-.hero-v2 .cv-linha{
-    display:flex; align-items:center; gap:14px;
-    padding:13px 0;
-    border-bottom:1px solid rgba(255,255,255,.05);
-}
-.hero-v2 .cv-linha:last-child{ border-bottom:none; }
-.hero-v2 .cv-icone{
-    width:38px; height:38px; flex:0 0 38px;
-    display:grid; place-items:center;
-    border-radius:11px;
-    background:rgba(255,186,66,.1);
-    color:#FFBA42; font-size:.9rem;
-}
-.hero-v2 .cv-icone.vermelho{ background:rgba(206,17,17,.12); color:#ff5a5a; }
-.hero-v2 .cv-texto{ flex:1; min-width:0; }
-.hero-v2 .cv-texto strong{
-    display:block; color:#f0f0f0; font-size:.9rem; font-weight:600;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-.hero-v2 .cv-texto span{ color:#707070; font-size:.76rem; }
-.hero-v2 .cv-valor{
-    color:#FFBA42; font-weight:800; font-size:.86rem; white-space:nowrap;
-}
-
-/* --- Responsivo --- */
-@media(max-width:940px){
-    .hero-v2{ padding:130px 0 80px; }
-    .hero-v2 .hero-grid{
-        grid-template-columns:1fr; gap:48px; text-align:left;
-    }
-    .hero-v2 .subtitulo{ max-width:100%; }
-    .hero-v2 .numeros{ gap:26px; }
-}
-@media(max-width:520px){
-    .hero-v2{ padding:110px 0 64px; }
-    .hero-v2 .acoes{ flex-direction:column; align-items:stretch; }
-    .hero-v2 .btn-v2-principal,
-    .hero-v2 .btn-v2-secundario{ justify-content:center; width:100%; }
-    .hero-v2 .numeros{ justify-content:space-between; }
-}
 </style>
-<?php endif; ?>
 
 </head>
 
@@ -245,110 +68,6 @@ body:has(.faixa-ambiente) .saas-nav{ margin-top:32px; }
         </a>
         <a href="login.php" class="btn-login-nav">ENTRAR</a>
     </nav>
-
-<?php if (feature_ligada('layout_v2')): ?>
-
-    <!-- ================================================================
-         HERO — LAYOUT V2 (flag 'layout_v2')
-         ================================================================ -->
-    <header class="hero-v2">
-        <div class="hero-grid">
-
-            <div class="hero-coluna-texto">
-                <div class="selo">
-                    <i class="fa-solid fa-bolt"></i> Metodologia própria
-                </div>
-
-                <h1>
-                    Sua evolução não é sorte.
-                    <span class="linha-2">É método.</span>
-                </h1>
-
-                <p class="subtitulo">
-                    Periodização, controle de carga e análise de dados em um só lugar.
-                    O sistema que organiza seu treino e mostra, semana a semana,
-                    que o resultado está vindo.
-                </p>
-
-                <div class="numeros">
-                    <div class="num">
-                        <strong>12</strong>
-                        <span>Semanas de planilha</span>
-                    </div>
-                    <div class="num">
-                        <strong>+200</strong>
-                        <span>Exercícios</span>
-                    </div>
-                    <div class="num">
-                        <strong>100%</strong>
-                        <span>Foco em progressão</span>
-                    </div>
-                </div>
-
-                <div class="acoes">
-                    <a href="planos.php" class="btn-v2-principal">
-                        COMEÇAR AGORA
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                    <a href="app.php" class="btn-v2-secundario hide-in-app">
-                        <i class="fa-brands fa-android"></i> Baixar App Android
-                    </a>
-                </div>
-            </div>
-
-            <div class="hero-coluna-visual">
-                <div class="cartao-visual">
-
-                    <div class="cv-topo">
-                        <span class="cv-titulo">Visão do atleta</span>
-                        <span class="cv-status">
-                            <span class="ponto"></span> Em dia
-                        </span>
-                    </div>
-
-                    <div class="cv-linha">
-                        <div class="cv-icone"><i class="fa-solid fa-dumbbell"></i></div>
-                        <div class="cv-texto">
-                            <strong>Treino A — Peito, Ombro e Tríceps</strong>
-                            <span>Fase de choque · 4 séries</span>
-                        </div>
-                        <span class="cv-valor">HOJE</span>
-                    </div>
-
-                    <div class="cv-linha">
-                        <div class="cv-icone"><i class="fa-solid fa-chart-line"></i></div>
-                        <div class="cv-texto">
-                            <strong>Volume da semana</strong>
-                            <span>Comparado à semana passada</span>
-                        </div>
-                        <span class="cv-valor">+8,4%</span>
-                    </div>
-
-                    <div class="cv-linha">
-                        <div class="cv-icone vermelho"><i class="fa-solid fa-fire"></i></div>
-                        <div class="cv-texto">
-                            <strong>Sequência de treinos</strong>
-                            <span>Constância é o que constrói</span>
-                        </div>
-                        <span class="cv-valor">12 dias</span>
-                    </div>
-
-                    <div class="cv-linha">
-                        <div class="cv-icone"><i class="fa-solid fa-trophy"></i></div>
-                        <div class="cv-texto">
-                            <strong>Supino reto — recorde pessoal</strong>
-                            <span>Carga máxima registrada</span>
-                        </div>
-                        <span class="cv-valor">PR</span>
-                    </div>
-
-                </div>
-            </div>
-
-        </div>
-    </header>
-
-<?php else: ?>
 
     <header class="saas-hero">
         <div class="container">
@@ -461,8 +180,6 @@ body:has(.faixa-ambiente) .saas-nav{ margin-top:32px; }
             </div>
         </div>
     </header>
-
-<?php endif; ?>
 
     <div class="infinite-marquee">
         <div class="marquee-content">

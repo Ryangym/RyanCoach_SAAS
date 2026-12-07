@@ -61,71 +61,12 @@ if (is_file($__credentials_path)) {
 // ============================================================================
 //  DETECÇÃO DE AMBIENTE PELO HOSTNAME
 // ============================================================================
+// A lógica fica em helpers/flags.php (leve, sem banco), para que páginas
+// como a landing page possam usar a mesma decisão de ambiente.
 
-/** Hostname atual, sem porta e em minúsculas (ex: "teste.ryanborges.com"). */
-function ambiente_hostname()
-{
-    $host = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '';
-    $host = strtolower(preg_replace('/:\d+$/', '', (string) $host));
-    return $host;
-}
+require_once __DIR__ . '/../helpers/flags.php';
 
-/**
- * Retorna 'local' | 'teste' | 'producao'.
- * A variável de ambiente APP_ENV força um valor específico (útil em CLI).
- */
-function ambiente_atual($app_config = null)
-{
-    static $cache = null;
-    if ($cache !== null) {
-        return $cache;
-    }
-
-    $forcado = getenv('APP_ENV') ?: '';
-    if (in_array($forcado, array('local', 'teste', 'producao'), true)) {
-        $cache = $forcado;
-        return $cache;
-    }
-
-    $host = ambiente_hostname();
-
-    // Sem hostname (CLI, cron) => usa produção, que é o padrão histórico
-    if ($host === '') {
-        $cache = 'producao';
-        return $cache;
-    }
-
-    // 1) Ambiente local de desenvolvimento (Vertrigo / XAMPP / WAMP / Laragon)
-    if (in_array($host, array('localhost', '127.0.0.1', '::1', '[::1]'), true)) {
-        $cache = 'local';
-        return $cache;
-    }
-
-    // Sufixos/configurações que caracterizam ambiente local
-    if (!empty($app_config['ambiente']['local_sufixos'])) {
-        foreach ((array) $app_config['ambiente']['local_sufixos'] as $sufixo) {
-            if ($sufixo !== '' && substr($host, -strlen($sufixo)) === $sufixo) {
-                $cache = 'local';
-                return $cache;
-            }
-        }
-    }
-
-    // 2) Subdomínio de teste / homologação
-    $padroes_teste = $app_config['ambiente']['teste_padroes'] ?? array('teste.', 'staging.', 'homolog.');
-    foreach ((array) $padroes_teste as $prefixo) {
-        if ($prefixo !== '' && strpos($host, $prefixo) === 0) {
-            $cache = 'teste';
-            return $cache;
-        }
-    }
-
-    // 3) Todo o resto é produção
-    $cache = 'producao';
-    return $cache;
-}
-
-$__ambiente = ambiente_atual($__app_config);
+$__ambiente = ambiente_atual();
 $is_dev     = ($__ambiente === 'local');
 $is_teste   = ($__ambiente === 'teste');
 
@@ -247,56 +188,8 @@ try {
 }
 
 // ============================================================================
-//  FEATURE FLAGS + CONSTANTES DA MARCA
+//  CONSTANTES DA MARCA (para as telas usarem)
 // ============================================================================
-
-/**
- * Retorna a lista de flags. Prioridade:
- *   1. bloco 'features' em config/credentials.php (muda sem deploy)
- *   2. config/features.php (versionado no Git)
- */
-function feature_flags()
-{
-    static $flags = null;
-    if ($flags !== null) {
-        return $flags;
-    }
-
-    $flags = array();
-
-    $arquivo = __DIR__ . '/features.php';
-    if (is_file($arquivo)) {
-        $carregado = require $arquivo;
-        if (is_array($carregado)) {
-            $flags = $carregado;
-        }
-    }
-
-    // Sobrescrita sem deploy (útil para ligar/desligar rápido em produção)
-    if (isset($GLOBALS['__features_override']) && is_array($GLOBALS['__features_override'])) {
-        $flags = array_merge($flags, $GLOBALS['__features_override']);
-    }
-
-    return $flags;
-}
-
-/** A flag está ligada? */
-function feature_ligada($chave, $padrao = false)
-{
-    $flags = feature_flags();
-    return (bool) ($flags[$chave] ?? $padrao);
-}
-
-// --- CARREGA O OVERRIDE DE FEATURES DAS CREDENCIAIS (se existir) ---
-if (is_file(__DIR__ . '/credentials.php')) {
-    $__cred_features = require __DIR__ . '/credentials.php';
-    if (is_array($__cred_features) && !empty($__cred_features['features']) && is_array($__cred_features['features'])) {
-        $GLOBALS['__features_override'] = $__cred_features['features'];
-    }
-    unset($__cred_features);
-}
-
-// --- CONSTANTES DA MARCA (para as telas usarem) ---
 if (!defined('APP_NOME')) {
     $__app = is_file(__DIR__ . '/app.php') ? require __DIR__ . '/app.php' : array();
     define('APP_NOME', $__app['nome'] ?? 'Ryan Coach');

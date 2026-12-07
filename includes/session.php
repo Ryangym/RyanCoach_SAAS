@@ -14,26 +14,39 @@ if (session_status() === PHP_SESSION_NONE) {
         (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
     );
 
-    session_set_cookie_params([
-        'lifetime' => $tempo_sessao,
-        'path'     => '/',
-        'domain'   => '',
-        'secure'   => $is_https,
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
+    // O array só existe a partir do PHP 7.3 (é a causa do
+    // "Notice: Array to string conversion" em Vertrigo antigo)
+    $php_suporta_array = (PHP_VERSION_ID >= 70300);
 
-    session_start();
-
-    // Renova a validade do cookie para usuários ativos (mantém o aluno logado no App)
-    if (isset($_SESSION['user_id']) && !headers_sent()) {
-        setcookie(session_name(), session_id(), [
-            'expires'  => time() + $tempo_sessao,
+    if ($php_suporta_array) {
+        session_set_cookie_params([
+            'lifetime' => $tempo_sessao,
             'path'     => '/',
             'domain'   => '',
             'secure'   => $is_https,
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
+    } else {
+        // PHP 5.6 a 7.2: formato antigo, por posição
+        session_set_cookie_params($tempo_sessao, '/', '', $is_https, true);
+    }
+
+    session_start();
+
+    // Renova a validade do cookie para usuários ativos (mantém o aluno logado no App)
+    if (isset($_SESSION['user_id']) && !headers_sent()) {
+        if ($php_suporta_array) {
+            setcookie(session_name(), session_id(), [
+                'expires'  => time() + $tempo_sessao,
+                'path'     => '/',
+                'domain'   => '',
+                'secure'   => $is_https,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        } else {
+            setcookie(session_name(), session_id(), time() + $tempo_sessao, '/', '', $is_https, true);
+        }
     }
 }

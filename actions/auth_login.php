@@ -6,8 +6,12 @@ require_once '../includes/session.php';
 require_once '../config/db_connect.php';
 
 header('Content-Type: application/json');
-error_reporting(0);
-ini_set('display_errors', 0);
+
+// No localhost os erros APARECEM (é onde a gente precisa vê-los).
+// Em produção continuam escondidos do visitante.
+$__eh_local = (AMBIENTE === 'local');
+error_reporting($__eh_local ? E_ALL : 0);
+ini_set('display_errors', $__eh_local ? '1' : '0');
 
 $email = filter_input(INPUT_POST, 'email', FILTER_SANITIZE_EMAIL);
 $senha = $_POST['senha'] ?? '';
@@ -96,7 +100,13 @@ try {
 
 } catch (Exception $e) {
     ob_clean();
-    echo json_encode(['status' => 'error', 'message' => 'Erro interno do sistema.']);
+    // Em produção não vaza detalhe técnico para o aluno.
+    // No localhost, mostra o erro real — senão fica impossível descobrir a causa.
+    $msg = (AMBIENTE === 'local')
+        ? 'Erro: ' . $e->getMessage()
+        : 'Erro interno do sistema.';
+    error_log('[RyanCoach][login] ' . $e->getMessage());
+    echo json_encode(['status' => 'error', 'message' => $msg]);
     exit;
 }
 ?>

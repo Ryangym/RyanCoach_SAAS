@@ -1,6 +1,5 @@
 <?php
 require_once 'includes/session.php';
-require_once __DIR__ . '/helpers/flags.php';
 require_once 'config/db_connect.php';
 
 // Verifica se está logado e se é ADMIN
@@ -13,7 +12,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['tipo_conta'] !== 'admin') {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <title>Administrador - <?= htmlspecialchars(nome_app(), ENT_QUOTES, 'UTF-8') ?></title>
+    <title>Administrador - Ryan Coach</title>
     
     <link rel="stylesheet" href="assets/css/user.css"> 
     <link rel="stylesheet" href="assets/css/staff.css">

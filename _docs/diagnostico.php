@@ -66,11 +66,18 @@ $host            = ambiente_hostname();
 
 // O código novo está no disco?
 $index         = (string) @file_get_contents($raiz . '/index.php');
-$tem_hero_v2   = (strpos($index, 'hero-v2') !== false);
 $tem_faixa     = (strpos($index, 'faixa-ambiente') !== false);
 $flags_file    = is_file($raiz . '/helpers/flags.php');
 $layout_v2     = feature_ligada('layout_v2');
 $flags         = feature_flags_resumo();
+
+// --- IDENTIDADE / NOME DA MARCA NESTE AMBIENTE ---
+$nome_atual       = nome_app();
+$nome_novo_ativo  = usar_nome_novo();
+$identidade_modo  = $flags['nova_identidade'] ?? false;
+$manifest_em_uso  = $nome_novo_ativo ? 'manifest-atletamacro.json' : 'manifest.json';
+$manifest_existe  = is_file($raiz . '/' . $manifest_em_uso);
+$tem_nome_legado  = (strpos($index, 'Ryan Coach') !== false);
 
 // Banco (tenta conectar, sem derrubar a página)
 $db_status = 'não testado';
@@ -133,14 +140,32 @@ $usa_cdn = (strpos($index, 'cdnjs.cloudflare.com') !== false);
 
     <div class="card">
         <h2>Código novo já está no disco?</h2>
-        <div class="row"><span class="k">index.php contém o hero novo (<code>hero-v2</code>)</span>
-            <span class="v <?= $tem_hero_v2 ? 'ok' : 'err' ?>"><?= $tem_hero_v2 ? 'SIM' : 'NÃO' ?></span></div>
+        <div class="row"><span class="k">index.php ainda tem nome fixo "Ryan Coach" no HTML</span>
+            <span class="v <?= $tem_nome_legado ? 'err' : 'ok' ?>"><?= $tem_nome_legado ? 'SIM (deveria usar nome_app())' : 'NÃO (usa o nome dinâmico)' ?></span></div>
         <div class="row"><span class="k">index.php contém a faixa de ambiente</span>
             <span class="v <?= $tem_faixa ? 'ok' : 'err' ?>"><?= $tem_faixa ? 'SIM' : 'NÃO' ?></span></div>
         <div class="row"><span class="k">helpers/flags.php existe</span>
             <span class="v <?= $flags_file ? 'ok' : 'err' ?>"><?= $flags_file ? 'SIM' : 'NÃO' ?></span></div>
         <div class="row"><span class="k">Flag <code>layout_v2</code> (visual novo ligado)</span>
             <span class="v"><span class="flag <?= $layout_v2 ? 'on' : 'off' ?>"><?= $layout_v2 ? 'LIGADA' : 'DESLIGADA' ?></span></span></div>
+    </div>
+
+    <div class="card">
+        <h2>Identidade / Nome da marca</h2>
+        <div class="row"><span class="k">Nome exibido NESTE ambiente</span>
+            <span class="v ok" style="font-size:1rem"><?= htmlspecialchars($nome_atual) ?></span></div>
+        <div class="row"><span class="k">Flag <code>nova_identidade</code></span>
+            <span class="v"><code><?= htmlspecialchars(var_export($identidade_modo, true)) ?></code></span></div>
+        <div class="row"><span class="k">Usando o nome novo (AtletaMacro)?</span>
+            <span class="v"><span class="flag <?= $nome_novo_ativo ? 'on' : 'off' ?>"><?= $nome_novo_ativo ? 'SIM' : 'NÃO (nome antigo)' ?></span></span></div>
+        <div class="row"><span class="k">Manifest do PWA em uso</span>
+            <span class="v <?= $manifest_existe ? 'ok' : 'err' ?>"><code><?= htmlspecialchars($manifest_em_uso) ?></code><?= $manifest_existe ? '' : ' — ARQUIVO NÃO EXISTE' ?></span></div>
+        <div class="row"><span class="k">Nome no manifest</span>
+            <span class="v" style="font-weight:400;font-size:.85rem"><?php
+                $mf = @json_decode((string) @file_get_contents($raiz . '/' . $manifest_em_uso), true);
+                echo htmlspecialchars(($mf['name'] ?? '—') . ' / ' . ($mf['short_name'] ?? '—'));
+                unset($mf);
+            ?></span></div>
     </div>
 
     <div class="card">
@@ -163,24 +188,7 @@ $usa_cdn = (strpos($index, 'cdnjs.cloudflare.com') !== false);
         <?php endforeach; ?>
     </div>
 
-    <?php if (!$tem_hero_v2): ?>
-        <div class="box red">
-            <strong>O código novo NÃO está nesta pasta.</strong><br>
-            Ou o <code>git pull</code> não foi executado até o fim, ou você está abrindo outra
-            cópia do projeto. Confira acima qual pasta e qual branch estão em uso.
-        </div>
-    <?php elseif (!$layout_v2): ?>
-        <div class="box">
-            <strong>O código novo está aqui, mas a flag está desligada.</strong><br>
-            Abra <code>config/features.php</code> e mude <code>'layout_v2'</code> para <code>true</code>.
-        </div>
-    <?php else: ?>
-        <div class="box green">
-            <strong>Está tudo certo.</strong><br>
-            O hero novo está no disco e a flag está ligada. Se ainda não aparece no site,
-            é cache do navegador: use <code>Ctrl + Shift + R</code> ou abra numa aba anônima.
-        </div>
-    <?php endif; ?>
+
 
     <?php if ($usa_cdn): ?>
         <div class="box">

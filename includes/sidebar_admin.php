@@ -1,4 +1,8 @@
 <?php
+// 0. Nome da marca no ambiente atual (Ryan Coach / AtletaMacro)
+require_once __DIR__ . '/../helpers/flags.php';
+$__nome_app = nome_app();
+
 // 1. Configurações do Usuário
 $foto_user = $_SESSION['user_foto'] ?? 'assets/img/user-default.png';
 $nome_user = $_SESSION['user_nome'] ?? 'Usuário';
@@ -24,7 +28,7 @@ if ($tipo_conta === 'admin') {
 ?>
 
 <header class="mobile-top-bar">
-    <div class="mobile-logo">Ryan Coach</div>
+    <div class="mobile-logo"><?= htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') ?></div>
     <div class="mobile-user-actions">
         <img src="<?php echo $foto_user; ?>" alt="Perfil" class="mobile-profile-pic" style="border: 2px solid <?php echo $cor_destaque; ?>;">
         <button onclick="window.location.href='index.php'" class="mobile-logout">
@@ -36,7 +40,7 @@ if ($tipo_conta === 'admin') {
 <aside id="main-aside">
 
     <div class="aside-header">
-        <h2 class="logo">Ryan Coach</h2>
+        <h2 class="logo"><?= htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') ?></h2>
         
         <div class="profile-container">
             <img src="<?php echo $foto_user; ?>" alt="Profile" class="foto-perfil" style="border-color: <?php echo $cor_destaque; ?>;"> 

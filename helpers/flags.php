@@ -167,4 +167,84 @@ if (!function_exists('ambiente_hostname')) {
     {
         return feature_flags();
     }
+
+    // ------------------------------------------------------------------------
+    //  IDENTIDADE — qual nome o app mostra agora
+    // ------------------------------------------------------------------------
+
+    /**
+     * Origem da configuração: config/app.php (nome novo + nome antigo),
+     * overridável por config/features.php.
+     */
+    function identidade_config()
+    {
+        static $config = null;
+        if ($config !== null) {
+            return $config;
+        }
+
+        $app   = app_config();
+        $flags = feature_flags();
+
+        $config = array(
+            'novo'   => (string) ($flags['nome_novo'] ?? ($app['nome'] ?? 'AtletaMacro')),
+            'legado' => (string) ($flags['nome_legado'] ?? ($app['nome_legado'] ?? 'Ryan Coach')),
+            'modo'   => $flags['nova_identidade'] ?? false,
+        );
+
+        return $config;
+    }
+
+    /**
+     * Usar o nome NOVO neste request?
+     *
+     *   nova_identidade = 'auto'   -> somente onde o app já sabe se identificar
+     *                                 por hostname (local e teste). Produção
+     *                                 continua com o nome antigo.
+     *   nova_identidade = 'novo'   -> sim, em qualquer ambiente (a virada)
+     *   nova_identidade = 'legado' -> não, em qualquer ambiente
+     *   false / null               -> não (comportamento antigo)
+     *
+     * Trocar 'auto' por 'novo' é a única mudança necessária no dia da virada.
+     */
+    function usar_nome_novo()
+    {
+        $cfg  = identidade_config();
+        $modo = is_string($cfg['modo']) ? strtolower($cfg['modo']) : $cfg['modo'];
+
+        if ($modo === 'novo' || $modo === 'sim' || $modo === 'on') {
+            return true;
+        }
+        if ($modo === 'legado' || $modo === 'nao' || $modo === 'off') {
+            return false;
+        }
+        if ($modo === 'auto') {
+            // 'auto' usa a identificação por hostname que já existe:
+            // local/teste = desenvolvimento; produção = clientes.
+            return eh_ambiente_de_desenvolvimento();
+        }
+
+        return false;
+    }
+
+    /** Nome completo da marca no ambiente atual (ex: "AtletaMacro"). */
+    function nome_app()
+    {
+        $cfg = identidade_config();
+        return usar_nome_novo() ? $cfg['novo'] : $cfg['legado'];
+    }
+
+    /** Nome curto (ícone na tela inicial, cabeçalho). Hoje é igual ao nome. */
+    function nome_app_curto()
+    {
+        return nome_app();
+    }
+
+    /** Endereço mostrado nas instruções de instalação (não muda na renomeação). */
+    function url_instalacao()
+    {
+        $flags = feature_flags();
+        $app   = app_config();
+        return rtrim((string) ($flags['url_instalacao'] ?? ($app['site'] ?? 'https://ryanborges.com')), '/');
+    }
 }

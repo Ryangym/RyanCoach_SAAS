@@ -15,13 +15,20 @@ if ($apk_disponivel) {
 }
 
 $status_msg = $_GET['status'] ?? '';
+
+// --- NOME DA MARCA neste ambiente (Ryan Coach / AtletaMacro) ---
+require_once __DIR__ . '/helpers/flags.php';
+$nome_app   = nome_app();
+$nome_app_h = htmlspecialchars($nome_app, ENT_QUOTES, 'UTF-8');
+$url_instalacao = url_instalacao();
+$url_instalacao_h = htmlspecialchars($url_instalacao, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <?php require_once 'includes/head_main.php'; ?>
-    <title>Baixar App Android | Ryan Coach</title>
-    <meta name="description" content="Baixe o aplicativo oficial do Ryan Coach para Android (.APK). Mesmo login, treinos, dietas e gráficos sincronizados em tempo real.">
+    <title>Baixar App Android | <?= $nome_app_h ?></title>
+    <meta name="description" content="Baixe o aplicativo oficial do <?= $nome_app_h ?> para Android (.APK). Mesmo login, treinos, dietas e gráficos sincronizados em tempo real.">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/menu.css">
     <style>
@@ -250,8 +257,8 @@ $status_msg = $_GET['status'] ?? '';
     <nav class="saas-nav">
         <a href="index.php">
             <div class="logo-container">
-                <img src="assets/img/icones/icon-nav.png" alt="Logo Ryan Coach">
-                <h1 class="title">Ryan Coach</h1>
+                <img src="assets/img/icones/icon-nav.png" alt="Logo <?= $nome_app_h ?>">
+                <h1 class="title"><?= $nome_app_h ?></h1>
             </div>
         </a>
         <a href="login.php" class="btn-login-nav">ENTRAR</a>
@@ -259,21 +266,21 @@ $status_msg = $_GET['status'] ?? '';
 
     <main class="app-page">
         <div class="app-hero-card">
-            <img src="assets/img/icones/icon-192.png" alt="Ícone do App Ryan Coach" class="app-icon-preview">
+            <img src="assets/img/icones/icon-192.png" alt="Ícone do App <?= $nome_app_h ?>" class="app-icon-preview">
 
             <div class="app-badge-android">
                 <i class="fa-brands fa-android"></i>
                 Aplicativo Oficial Android
             </div>
 
-            <h1>Baixe o <span class="text-gold">Ryan Coach</span> no seu Celular</h1>
+            <h1>Baixe o <span class="text-gold"><?= $nome_app_h ?></span> no seu Celular</h1>
             <p class="lead">
                 Acesse seus treinos, cargas, dietas, avaliações e gráficos em tela cheia direto do aplicativo —
                 totalmente sincronizado com a sua conta do site em tempo real.
             </p>
 
             <div class="already-in-app-banner">
-                <i class="fa-solid fa-circle-check"></i> Você já está usando o aplicativo Ryan Coach!
+                <i class="fa-solid fa-circle-check"></i> Você já está usando o aplicativo <?= $nome_app_h ?>!
             </div>
 
             <div class="app-meta-row">
@@ -288,7 +295,7 @@ $status_msg = $_GET['status'] ?? '';
             <?php if (!$apk_disponivel || $status_msg === 'aguardando_apk'): ?>
                 <div class="apk-alert-box">
                     <strong><i class="fa-solid fa-circle-info"></i> Arquivo APK sendo preparado</strong><br>
-                    Enquanto o instalador <code>.apk</code> é publicado, você já pode instalar o Ryan Coach na tela inicial pelo botão abaixo — com o mesmo ícone e tela cheia!
+                    Enquanto o instalador <code>.apk</code> é publicado, você já pode instalar o <?= $nome_app_h ?> na tela inicial pelo botão abaixo — com o mesmo ícone e tela cheia!
                 </div>
             <?php endif; ?>
 
@@ -296,7 +303,7 @@ $status_msg = $_GET['status'] ?? '';
                 <?php if ($apk_disponivel): ?>
                     <a href="baixar_apk.php" class="btn-apk-download">
                         <i class="fa-brands fa-android"></i>
-                        <span>Baixar RyanCoach.apk</span>
+                        <span>Baixar <?= $nome_app_h ?>.apk</span>
                     </a>
                 <?php endif; ?>
 
@@ -316,7 +323,7 @@ $status_msg = $_GET['status'] ?? '';
             <div class="app-step-card">
                 <div class="step-num">1</div>
                 <h3>Baixe o arquivo APK</h3>
-                <p>Toque no botão <strong>Baixar RyanCoach.apk</strong> acima e aguarde o download concluir na barra de notificações do seu Android.</p>
+                <p>Toque no botão <strong>Baixar <?= $nome_app_h ?>.apk</strong> acima e aguarde o download concluir na barra de notificações do seu Android.</p>
             </div>
             <div class="app-step-card">
                 <div class="step-num">2</div>
@@ -326,14 +333,14 @@ $status_msg = $_GET['status'] ?? '';
             <div class="app-step-card">
                 <div class="step-num">3</div>
                 <h3>Entre com sua conta</h3>
-                <p>Abra o ícone <strong>Ryan Coach</strong> na sua tela inicial e faça login com o mesmo e-mail e senha do site. Você permanecerá conectado automaticamente.</p>
+                <p>Abra o ícone <strong><?= $nome_app_h ?></strong> na sua tela inicial e faça login com o mesmo e-mail e senha do site. Você permanecerá conectado automaticamente.</p>
             </div>
         </section>
 
         <section class="ios-box" aria-label="Instalação no iPhone">
             <div class="ios-box-text">
                 <h3><i class="fa-brands fa-apple" style="color: var(--gold); margin-right: 6px;"></i> Usa iPhone (iOS)?</h3>
-                <p>Abra <strong>ryanborges.com</strong> no Safari, toque no botão <strong>Compartilhar</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) e escolha <strong>"Adicionar à Tela de Início"</strong> para usar o Ryan Coach como aplicativo.</p>
+                <p>Abra <strong><?= $url_instalacao_h ?></strong> no Safari, toque no botão <strong>Compartilhar</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) e escolha <strong>"Adicionar à Tela de Início"</strong> para usar o <?= $nome_app_h ?> como aplicativo.</p>
             </div>
         </section>
     </main>

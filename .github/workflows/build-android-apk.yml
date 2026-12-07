@@ -85,13 +85,21 @@ jobs:
           ls -lh downloads/ryan-coach.apk
 
       - name: Salvar downloads/ryan-coach.apk no repositório
+        # NÃO roda em pull request: o bot não deve empurrar commit em branch de PR
+        # (era isso que criava conflito binário no APK quando o PR era revertido).
+        # O APK é publicado apenas quando o código já está na main.
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f downloads/ryan-coach.apk
           if ! git diff --cached --quiet; then
             git commit -m "Atualizar downloads/ryan-coach.apk automaticamente [skip ci]"
-            git push origin HEAD
+            # Se o push falhar (outro commit chegou antes), não derruba o build;
+            # o APK também fica disponível no artifact do workflow.
+            if ! git push origin HEAD; then
+              echo "::warning::Não foi possível publicar o APK no repositório (outro commit chegou antes). O APK está no artifact deste workflow."
+            fi
           else
             echo "Nenhuma alteração no APK."
           fi

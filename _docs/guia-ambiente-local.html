@@ -47,6 +47,17 @@
     Se for antigo, é só baixar a versão nova do Vertrigo (ou trocar para XAMPP/Laragon) — não precisa mudar nada no código.
 </div>
 
+<div class="warn">
+    <strong>Se aparecer <code>Notice: Array to string conversion</code> no topo da página:</strong>
+    é o PHP sendo mais antigo que 7.3. O arquivo <code>includes/session.php</code> já
+    detecta a versão e usa o formato de cookie compatível — mas a mensagem confirma que
+    o Vertrigo está com PHP velho. Vale atualizar: menu do Vertrigo →
+    <strong>Apache → PHP version</strong> → escolher 7.4 ou 8.x, e reiniciar.
+    Para esconder o aviso enquanto isso, em <code>php.ini</code>:
+    <code>error_reporting = E_ALL &amp; ~E_NOTICE &amp; ~E_WARNING&amp; ~E_DEPRECATED</code>
+    e <code>display_errors = Off</code>.
+</div>
+
 <h2>2. Baixe o projeto</h2>
 <div class="step">
 <p>No Vertrigo, o Apache serve arquivos de uma pasta. Normalmente <code>C:\VertrigoServ\www\</code>.</p>

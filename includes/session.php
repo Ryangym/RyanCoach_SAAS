@@ -50,3 +50,15 @@ if (session_status() === PHP_SESSION_NONE) {
         }
     }
 }
+
+// ============================================================================
+//  CSRF — disponível em QUALQUER página que abra sessão
+// ============================================================================
+//  Antes, cada arquivo precisava lembrar de fazer require do helpers/csrf.php.
+//  Quando esquecia (ou carregava dentro de um case/if), o formulário quebrava
+//  com "Call to undefined function csrf_field()".
+//
+//  Como toda página autenticada abre sessão, o helper passa a ser carregado
+//  aqui. É require_once e o arquivo é idempotente, então não há risco de
+//  carregar duas vezes nem de conflito com quem já carregava antes.
+require_once __DIR__ . '/../helpers/csrf.php';

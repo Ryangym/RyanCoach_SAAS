@@ -7,6 +7,11 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['tipo_conta'] ?? '') !== 'admin')
     exit('<div style="padding:20px; color:#ccc;">Acesso negado.</div>');
 }
 
+// CSRF: precisa estar carregado em QUALQUER página deste arquivo, não só no
+// dashboard. Antes estava dentro do case 'dashboard', então csrf_field() dava
+// "Call to undefined function" ao abrir Gerenciar Usuários.
+require_once __DIR__ . '/../helpers/csrf.php';
+
 $pagina = $_GET['pagina'] ?? 'dashboard';
 
 // Pega o nome do Admin
@@ -19,7 +24,6 @@ session_write_close();
 switch ($pagina) {
     case 'dashboard':
         require_once '../config/db_connect.php';
-require_once __DIR__ . '/../helpers/csrf.php';
 
         // 1. TOTAIS ESTRATÉGICOS (KPIs)
         

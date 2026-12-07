@@ -33,7 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         echo json_encode(['status' => 'success', 'msg' => 'Mensagem enviada com sucesso!']);
     } catch (PDOException $e) {
-        echo json_encode(['status' => 'error', 'msg' => 'Erro ao salvar: ' . $e->getMessage()]);
+        error_log('[mensagem_save] ' . $e->getMessage());
+        echo json_encode(['status' => 'error', 'msg' => 'Não foi possível enviar sua mensagem. Tente novamente em instantes.']);
     }
 }
 ?>

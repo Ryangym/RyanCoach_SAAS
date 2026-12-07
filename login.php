@@ -33,7 +33,7 @@ if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
     <div class="container" id="container">
 
         <div class="form-container sign-up-container">
-            <form action="actions/auth_register.php" method="POST">
+            <form action="actions/auth_register.php" method="POST"><?= csrf_field() ?>
                 <h1>Criar Conta</h1>
                 <span>Use seu email para se cadastrar</span>
                 <div class="input-group">

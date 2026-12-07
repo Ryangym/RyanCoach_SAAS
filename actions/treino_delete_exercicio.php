@@ -9,10 +9,12 @@ error_reporting(0);
 ini_set('display_errors', 0);
 header('Content-Type: application/json');
 
-// Pega o ID da URL (GET)
+$usuario = exigirLogin();
 $id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
 
 if ($id) {
+    // Só pode apagar exercício de um treino que o usuário gerencia
+    exigirDonoExercicio($id);
     try {
 
         $sql = "DELETE FROM exercicios WHERE id = :id";

@@ -1,0 +1,21 @@
+# ----------------------------------------------------------------------
+# Bloqueia execução de scripts dentro da pasta de uploads
+# Mesmo que um arquivo .php seja enviado por engano, ele não roda aqui.
+# ----------------------------------------------------------------------
+<FilesMatch "\.(php|php3|php4|php5|php7|phtml|pl|py|cgi|sh|asp|aspx|jsp|exe)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Impede listagem de diretório
+Options -Indexes
+
+# Arquivos servidos como download/visualização, nunca como programa
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

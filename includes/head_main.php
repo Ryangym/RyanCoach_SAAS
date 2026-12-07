@@ -2,6 +2,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="assets/img/icones/favicon2.png">
 
+<?php
+// --- PROTEÇÃO CSRF (segurança dos formulários) ---
+require_once __DIR__ . '/../helpers/csrf.php';
+?>
+<meta name="csrf-token" content="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+<script>
+    // Token CSRF disponível para todos os scripts da página
+    window.CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+</script>
+<script src="assets/js/jquery_shim.js"></script>
+
 <title>Ryan Coach App | O Melhor Software de Gerenciamento de Treinos por Ryan Borges</title>
 
 <meta name="description" content="Organize e potencialize seus resultados com o Ryan Coach App. O sistema definitivo criado por Ryan Borges para gestão de treinos, histórico, evolução.">

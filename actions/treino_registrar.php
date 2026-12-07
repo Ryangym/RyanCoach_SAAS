@@ -2,6 +2,7 @@
 // actions/treino_registrar.php
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
 
 if (!isset($_SESSION['user_id'])) {
     if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') {
@@ -12,9 +13,15 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
-$aluno_id = $_SESSION['user_id'];
+validarCsrf();
+
+$aluno_id = (int) $_SESSION['user_id'];
 $treino_id = filter_input(INPUT_POST, 'treino_id', FILTER_SANITIZE_NUMBER_INT);
 $divisao_id = filter_input(INPUT_POST, 'divisao_id', FILTER_SANITIZE_NUMBER_INT);
+
+// O aluno só registra treino do próprio planejamento
+if ($treino_id) { exigirDonoTreino($treino_id); }
+if ($divisao_id) { exigirDonoDivisao($divisao_id); }
 $data_treino = date('Y-m-d H:i:s');
 
 $cargas = $_POST['carga'] ?? [];

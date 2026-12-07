@@ -1,13 +1,19 @@
 <?php
 session_start();
 require_once '../config/db_connect.php';
-
-
+require_once '../helpers/csrf.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
+        $usuario = exigirLogin();
+        validarCsrf(true);
+
         $micro_id = filter_input(INPUT_POST, 'micro_id', FILTER_SANITIZE_NUMBER_INT);
         $treino_id = filter_input(INPUT_POST, 'treino_id', FILTER_SANITIZE_NUMBER_INT);
+
+        if ($treino_id) {
+            exigirDonoTreino($treino_id);
+        }
         
         $nome_fase = filter_input(INPUT_POST, 'nome_fase', FILTER_SANITIZE_STRING);
         $reps_comp = filter_input(INPUT_POST, 'reps_compostos', FILTER_SANITIZE_STRING);

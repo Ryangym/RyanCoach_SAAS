@@ -5,6 +5,13 @@ require_once '../config/db_connect.php';
 // 1. Verificação básica de sessão
 if (!isset($_SESSION['user_id'])) { die("Acesso negado"); }
 
+// Exclusão aceita GET (link atual), então valida o token apenas se ele vier
+// ou se a requisição for POST.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['csrf_token']) || isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
+    require_once '../helpers/csrf.php';
+    validarCsrf();
+}
+
 $id_avaliacao = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
 $meu_id = $_SESSION['user_id'];
 $tipo_conta = $_SESSION['tipo_conta'] ?? '';

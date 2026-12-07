@@ -40,7 +40,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['tipo_conta'] !== 'admin') {
                 <h3><i class="fa-solid fa-ruler-combined"></i> NOVA AVALIAÇÃO</h3>
             </div>
             
-            <form action="actions/avaliacao_add.php" method="POST" enctype="multipart/form-data" id="formAvaliacao">
+            <form action="actions/avaliacao_add.php" method="POST" enctype="multipart/form-data" id="formAvaliacao"><?= csrf_field() ?>
                 <input type="hidden" name="aluno_id" id="av_aluno_id" required>
 
                 <div class="modal-body-scroll">
@@ -414,7 +414,8 @@ function hubAcao(acao) {
         case 'excluir':
              // ... seu código de excluir ...
              if(confirm("Tem certeza que deseja excluir " + alunoSelecionadoAtual.nome + "?")) {
-                window.location.href = 'actions/admin_aluno.php?acao=excluir&id=' + alunoSelecionadoAtual.id;
+                window.location.href = 'actions/admin_aluno.php?acao=excluir&id=' + alunoSelecionadoAtual.id
+                    + '&csrf_token=' + encodeURIComponent(window.CSRF_TOKEN || '');
             }
             break;
     }

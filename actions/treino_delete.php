@@ -4,16 +4,19 @@ ob_start();
 
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
 
 // Desativa erros visuais que quebram o JSON
 error_reporting(0);
 ini_set('display_errors', 0);
 header('Content-Type: application/json');
 
-// Pega o ID
+$usuario = exigirLogin();
 $id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
 
 if ($id) {
+    // Só admin/coach dono do aluno/atleta dono do treino podem apagar
+    exigirDonoTreino($id);
     try {    
         $sql = "DELETE FROM treinos WHERE id = :id";
         $stmt = $pdo->prepare($sql);

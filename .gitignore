@@ -1,0 +1,41 @@
+# ==========================================================
+#  Arquivos que NÃO devem ir para o GitHub
+# ==========================================================
+
+# --- Credenciais e configuração sensível ---
+config/credentials.php
+
+# --- Uploads de alunos (dados pessoais / LGPD) ---
+assets/uploads/*
+!assets/uploads/.htaccess
+
+# --- Backups do banco e de arquivos ---
+backups/
+*.sql
+*.sql.gz
+*.zip
+!_migracoes/*.sql
+
+# --- Arquivos temporários e de sistema ---
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+error_log
+php_errors.log
+
+# --- Android / build ---
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+*.keystore
+*.jks
+*.apk
+# O APK distribuído continua versionado de propósito:
+!downloads/ryan-coach.apk
+
+# --- Editores ---
+.vscode/
+.idea/
+*.code-workspace

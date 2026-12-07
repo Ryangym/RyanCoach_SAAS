@@ -1,6 +1,12 @@
 <?php
 if(session_status() === PHP_SESSION_NONE) session_start();
 
+// ===== SEGURANÇA: apenas administradores podem carregar este conteúdo =====
+if (!isset($_SESSION['user_id']) || ($_SESSION['tipo_conta'] ?? '') !== 'admin') {
+    http_response_code(403);
+    exit('<div style="padding:20px; color:#ccc;">Acesso negado.</div>');
+}
+
 $pagina = $_GET['pagina'] ?? 'dashboard';
 
 // Pega o nome do Admin
@@ -13,6 +19,7 @@ session_write_close();
 switch ($pagina) {
     case 'dashboard':
         require_once '../config/db_connect.php';
+require_once __DIR__ . '/../helpers/csrf.php';
 
         // 1. TOTAIS ESTRATÉGICOS (KPIs)
         
@@ -352,7 +359,7 @@ switch ($pagina) {
                         <i class="fa-solid fa-user-pen"></i> Editar Dados
                     </h3>
                     
-                    <form action="actions/admin_aluno.php" method="POST">
+                    <form action="actions/admin_aluno.php" method="POST">' . csrf_field() . '
                         <input type="hidden" name="acao" value="editar">
                         <input type="hidden" name="id" id="edit_id">
                         
@@ -1789,7 +1796,7 @@ switch ($pagina) {
                     <h3 class="section-title" style="color:var(--gold); margin:bottom:20px;">
                         <i class="fa-solid fa-calendar-week"></i> Configurar Semana <span id="span_semana_num"></span>
                     </h3>
-                    <form id="formMicro" onsubmit="salvarMicro(event)">
+                    <form id="formMicro" onsubmit="salvarMicro(event)">' . csrf_field() . '
                         <input type="hidden" name="micro_id" id="micro_id">
                         <input type="hidden" name="treino_id" id="micro_treino_id">
 
@@ -1866,7 +1873,7 @@ switch ($pagina) {
             </header>
 
             <div class="glass-card" style="max-width: 800px; margin: 0 auto;">
-                <form action="actions/update_profile.php" method="POST" enctype="multipart/form-data" class="form-profile">
+                <form action="actions/update_profile.php" method="POST" enctype="multipart/form-data" class="form-profile">' . csrf_field() . '
                     
                     <div class="profile-photo-section">
                         <div class="photo-wrapper">
@@ -1970,7 +1977,7 @@ switch ($pagina) {
                     <h3 style="color:#fff; margin-bottom:10px;">Nenhum plano alimentar encontrado</h3>
                     <p style="color:#888; margin-bottom:30px;">Crie a primeira dieta para este aluno começar.</p>
                     
-                    <form action="actions/dieta_save.php" method="POST" style="max-width:400px; margin:auto;">
+                    <form action="actions/dieta_save.php" method="POST" style="max-width:400px; margin:auto;">' . csrf_field() . '
                         <input type="hidden" name="acao" value="criar_dieta">
                         <input type="hidden" name="aluno_id" value="'.$aluno_id.'">
                         <input type="hidden" name="origem" value="'.$origem_form.'">
@@ -2020,7 +2027,7 @@ switch ($pagina) {
                             <span style="color:#888; font-size:0.9rem;">'.$dieta['objetivo'].'</span>
                         </div>
                         <div style="display:flex; gap:10px;">
-                            <a href="actions/dieta_save.php?acao=excluir_dieta&id='.$dieta['id'].'&aluno_id='.$aluno_id.'&origem='.$origem_form.'" class="btn-action-icon btn-delete" onclick="return confirm(\'Apagar toda a dieta?\')"><i class="fa-solid fa-trash"></i></a>
+                            <a href="actions/dieta_save.php?csrf_token='.csrf_token().'&acao=excluir_dieta&id='.$dieta['id'].'&aluno_id='.$aluno_id.'&origem='.$origem_form.'" class="btn-action-icon btn-delete" onclick="return confirm(\'Apagar toda a dieta?\')"><i class="fa-solid fa-trash"></i></a>
                         </div>
                     </div>
 
@@ -2055,7 +2062,7 @@ switch ($pagina) {
                             </div>
                             <div style="display:flex; gap:10px;">
                                 <button class="btn-action-icon" onclick="abrirModalAlimento('.$ref['id'].')" title="Add Alimento"><i class="fa-solid fa-plus"></i></button>
-                                <a href="actions/dieta_save.php?acao=excluir_refeicao&id='.$ref['id'].'&aluno_id='.$aluno_id.'&origem='.$origem_form.'" class="btn-action-icon btn-delete"><i class="fa-solid fa-trash"></i></a>
+                                <a href="actions/dieta_save.php?csrf_token='.csrf_token().'&acao=excluir_refeicao&id='.$ref['id'].'&aluno_id='.$aluno_id.'&origem='.$origem_form.'" class="btn-action-icon btn-delete"><i class="fa-solid fa-trash"></i></a>
                             </div>
                         </div>
 
@@ -2078,7 +2085,7 @@ switch ($pagina) {
                                             <strong style="display:block; color:#eee; font-size:0.95rem;">'.$it['descricao'].'</strong>
                                             '.($it['observacao'] ? '<small style="color:#888;">Obs: '.$it['observacao'].'</small>' : '').'
                                         </div>
-                                        <a href="actions/dieta_save.php?acao=excluir_item&id='.$it['id'].'&aluno_id='.$aluno_id.'&origem='.$origem_form.'" style="color:#666; margin-left:10px;"><i class="fa-solid fa-xmark"></i></a>
+                                        <a href="actions/dieta_save.php?csrf_token='.csrf_token().'&acao=excluir_item&id='.$it['id'].'&aluno_id='.$aluno_id.'&origem='.$origem_form.'" style="color:#666; margin-left:10px;"><i class="fa-solid fa-xmark"></i></a>
                                       </div>';
                             }
                         }
@@ -2099,7 +2106,7 @@ switch ($pagina) {
             <div class="modal-content selection-modal" style="text-align:left; max-width:400px;">
                 <button class="modal-close" onclick="fecharModalRefeicao()">&times;</button>
                 <h3 class="modal-title" style="text-align:center;">Nova Refeição</h3>
-                <form action="actions/dieta_save.php" method="POST">
+                <form action="actions/dieta_save.php" method="POST">' . csrf_field() . '
                     <input type="hidden" name="acao" value="add_refeicao">
                     <input type="hidden" name="dieta_id" id="modal_dieta_id">
                     <input type="hidden" name="aluno_id" value="'.$aluno_id.'">
@@ -2124,7 +2131,7 @@ switch ($pagina) {
             <div class="modal-content selection-modal" style="text-align:left; max-width:400px;">
                 <button class="modal-close" onclick="fecharModalAlimento()">&times;</button>
                 <h3 class="modal-title" style="text-align:center;">Adicionar Alimento</h3>
-                <form action="actions/dieta_save.php" method="POST">
+                <form action="actions/dieta_save.php" method="POST">' . csrf_field() . '
                     <input type="hidden" name="acao" value="add_item">
                     <input type="hidden" name="refeicao_id" id="modal_refeicao_id">
                     <input type="hidden" name="aluno_id" value="'.$aluno_id.'">
@@ -2158,7 +2165,7 @@ switch ($pagina) {
                     <br><span style="color:#ff4242; font-size:0.8rem;">(Isso substituirá a dieta atual!)</span>
                 </p>
                 
-                <form action="actions/dieta_save.php" method="POST">
+                <form action="actions/dieta_save.php" method="POST">' . csrf_field() . '
                     <input type="hidden" name="acao" value="importar_dieta">
                     <input type="hidden" name="aluno_destino_id" value="'.$aluno_id.'">
                     <input type="hidden" name="origem" value="'.$origem_form.'">

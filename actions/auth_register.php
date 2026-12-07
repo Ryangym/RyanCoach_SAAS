@@ -3,6 +3,9 @@ require_once '../includes/session.php';
 require_once '../config/db_connect.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    require_once '../helpers/csrf.php';
+    validarCsrf();
+
     // 1. Sanitização dos dados recebidos
     $nome = filter_input(INPUT_POST, 'nome', FILTER_SANITIZE_SPECIAL_CHARS);
     $email = filter_input(INPUT_POST, 'email', FILTER_SANITIZE_EMAIL);

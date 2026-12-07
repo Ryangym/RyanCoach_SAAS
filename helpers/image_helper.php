@@ -51,7 +51,7 @@ function uploadEComprimirImagem($arquivo, $destino_pasta, $novo_nome_base) {
     $caminho_completo = $destino_pasta . '/' . $nome_final;
     
     // Cria pasta se não existir
-    if (!is_dir($destino_pasta)) mkdir($destino_pasta, 0777, true);
+    if (!is_dir($destino_pasta)) mkdir($destino_pasta, 0755, true);
 
     imagejpeg($imagem, $caminho_completo, $qualidade);
     imagedestroy($imagem); // Limpa memória final

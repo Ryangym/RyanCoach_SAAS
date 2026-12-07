@@ -389,7 +389,7 @@ if ($dados_usuario['data_expiracao_plano']) {
                 <h3><i class="fa-solid fa-ruler-combined"></i> NOVA AVALIAÇÃO</h3>
             </div>
             
-            <form action="actions/avaliacao_add.php" method="POST" enctype="multipart/form-data" id="formAvaliacao">
+            <form action="actions/avaliacao_add.php" method="POST" enctype="multipart/form-data" id="formAvaliacao"><?= csrf_field() ?>
                 <input type="hidden" name="aluno_id" id="av_aluno_id" value="<?php echo $_SESSION['user_id'] ?? ''; ?>">
 
                 <div class="modal-body-scroll">
@@ -1599,6 +1599,7 @@ function fecharModalVideo() {
 
     const formData = new FormData();
     formData.append('modelo', tipoModelo);
+    if (window.CSRF_TOKEN) formData.append('csrf_token', window.CSRF_TOKEN);
 
     fetch('actions/treino_modelo.php', {
         method: 'POST',

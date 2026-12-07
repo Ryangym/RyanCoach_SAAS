@@ -1,12 +1,20 @@
 <?php
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
+require_once '../helpers/upload.php';
 
 // --- CONFIGURAÇÕES ---
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 // Caminho absoluto para salvar
 $upload_dir = __DIR__ . '/../assets/uploads/avaliacoes/';
+
+// --- 0. CSRF ---
+// Só valida quando há dados de formulário de verdade (evita bloquear visitas vazias)
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && (!empty($_POST) || !empty($_FILES))) {
+    validarCsrf();
+}
 
 // --- 1. VERIFICAÇÃO DE SEGURANÇA ---
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && empty($_POST) && empty($_FILES) && $_SERVER['CONTENT_LENGTH'] > 0) {
@@ -133,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $avaliacao_id = $pdo->lastInsertId();
 
         // --- UPLOAD DE FOTOS ---
-        if (!is_dir($upload_dir)) { mkdir($upload_dir, 0777, true); }
+        if (!is_dir($upload_dir)) { mkdir($upload_dir, 0755, true); }
 
         if (!empty($_FILES['fotos']['name'][0])) {
             $total = count($_FILES['fotos']['name']);
@@ -148,15 +156,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new Exception("Erro no upload da foto: $name");
                 }
 
-                $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-                if (!in_array($ext, ALLOWED_EXTS)) throw new Exception("Formato inválido: $name");
-                if ($size > MAX_FILE_SIZE) throw new Exception("Foto muito grande: $name");
+                // Valida o CONTEÚDO real (não só a extensão) e devolve a extensão segura
+                $arquivo_unitario = [
+                    'name'     => $name,
+                    'tmp_name' => $tmp,
+                    'error'    => $error,
+                    'size'     => $size,
+                ];
+                $ext = validarImagemUpload($arquivo_unitario, MAX_FILE_SIZE);
 
                 // Gera nome único para evitar sobrescrever
                 $new_name = 'av_' . $avaliacao_id . '_' . uniqid() . '.' . $ext;
                 $dest = $upload_dir . $new_name;
 
                 if (move_uploaded_file($tmp, $dest)) {
+                    @chmod($dest, 0644);
+                    reprocessarImagem($dest, $ext);
                     $arquivos_para_apagar[] = $dest; // Salva para caso precise desfazer
                     // Caminho relativo para salvar no banco (pasta 'avaliacoes/' já dentro de assets/uploads)
                     $db_path = 'avaliacoes/' . $new_name;

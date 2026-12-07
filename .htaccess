@@ -26,6 +26,41 @@ ServerSignature Off
     AddType application/vnd.android.package-archive .apk
 </IfModule>
 
+# Bloqueia acesso direto aos arquivos de configuração sensíveis.
+# O config/credentials.php guarda a senha do banco e o token CSRF.
+<FilesMatch "^(credentials\.php|credentials\.example\.php|boot\.php|estrutura_bd)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Os helpers são chamados apenas via require pelo PHP, nunca pela web
+RedirectMatch 404 ^/helpers/.*$
+
+# ----------------------------------------------------------------------
+# 2.1 CABEÇALHOS DE SEGURANÇA (proteções do navegador)
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+    # Impede o navegador de "adivinhar" o tipo de arquivo
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Impede que o site seja embutido em iframe de outro domínio (clickjacking)
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Não envia a URL completa para sites externos
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Permissões de recursos do navegador
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+    # Força HTTPS por 1 ano
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
 # ----------------------------------------------------------------------
 # 3. CACHE INTELIGENTE (Modo Desenvolvimento/Teste)
 # ----------------------------------------------------------------------

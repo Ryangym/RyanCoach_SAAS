@@ -9,7 +9,17 @@ if (!isset($_SESSION['user_id']) || $_SESSION['tipo_conta'] !== 'admin') {
 
 $acao = $_REQUEST['acao'] ?? '';
 
+require_once '../helpers/csrf.php';
+
 try {
+    // Toda alteração de aluno exige token CSRF.
+    // A exclusão continua aceitando GET porque o botão atual usa link
+    // (o token vai na URL); as demais ações exigem POST.
+    if ($acao !== 'excluir') {
+        exigirPost();
+    }
+    validarCsrf();
+
     if ($acao === 'editar') {
         // --- EDITAR USUÁRIO ---
         

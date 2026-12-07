@@ -1,11 +1,15 @@
 <?php
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
 
 // Verifica se está logado
 if (!isset($_SESSION['user_id'])) {
     die(json_encode(['success' => false, 'message' => 'Usuário não logado']));
 }
+
+exigirPost();
+validarCsrf();
 
 $aluno_id = $_SESSION['user_id'];
 $modelo   = $_POST['modelo'] ?? '';

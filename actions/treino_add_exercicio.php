@@ -9,19 +9,25 @@ ini_set('display_errors', 0);
 
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         throw new Exception("Método inválido.");
     }
 
+    $usuario = exigirLogin();
+
     // 2. Lê o JSON
     $raw_input = file_get_contents('php://input');
     $data = json_decode($raw_input, true);
+    $GLOBALS['__json_body'] = is_array($data) ? $data : null;
 
     if (json_last_error() !== JSON_ERROR_NONE || empty($data)) {
         throw new Exception("Dados inválidos ou corrompidos.");
     }
+
+    validarCsrf(true);
 
     $pdo->beginTransaction();
 
@@ -32,6 +38,9 @@ try {
     if (!$divisao_id || empty($exercicios)) {
         throw new Exception("Faltam dados obrigatórios (Divisão ou Exercícios).");
     }
+
+    // Só quem gerencia o treino pode adicionar exercícios
+    exigirDonoDivisao($divisao_id);
 
     // 4. Prepara Ordem e Hash de Agrupamento
     $stmtOrder = $pdo->prepare("SELECT MAX(ordem) FROM exercicios WHERE divisao_id = ?");

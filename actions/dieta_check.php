@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
 header('Content-Type: application/json');
 
 // 1. VERIFICAÇÃO DE PERMISSÃO
@@ -23,6 +24,9 @@ if (!$refeicao_id) {
     echo json_encode(['erro' => 'ID da refeição inválido']);
     exit;
 }
+
+// A refeição precisa pertencer à dieta do próprio atleta
+exigirDonoDietaPor('refeicao', $refeicao_id);
 
 try {
     // 3. LÓGICA DE TOGGLE (Marcar/Desmarcar)

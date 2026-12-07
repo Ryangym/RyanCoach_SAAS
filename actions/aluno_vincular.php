@@ -1,10 +1,15 @@
 <?php
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../login.php");
     exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    validarCsrf();
 }
 
 $aluno_id = $_SESSION['user_id'];

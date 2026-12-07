@@ -4,14 +4,21 @@ require_once '../config/db_connect.php';
 header('Content-Type: application/json');
 
 $input = json_decode(file_get_contents('php://input'), true);
+$GLOBALS['__json_body'] = is_array($input) ? $input : null;
 
 if (!isset($_SESSION['user_id']) || empty($input['updates']) || empty($input['id'])) {
     echo json_encode(['success' => false, 'message' => 'Dados inválidos']);
     exit;
 }
 
+require_once '../helpers/csrf.php';
+validarCsrf(true);
+
 $id_avaliacao = intval($input['id']);
 $updates = $input['updates'];
+
+// Admin/coach dono do aluno/atleta dono da avaliacao podem editar
+exigirDonoAvaliacao($id_avaliacao);
 
 // Filtro de segurança: Apenas estas colunas podem ser editadas pelo JSON
 $allowed_fields = [

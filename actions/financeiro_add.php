@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
 header('Content-Type: application/json'); // Importante para o AJAX
 
 // 1. Verifica permissão (Apenas tipo_conta)
@@ -13,6 +14,8 @@ if (!isset($_SESSION['user_id']) || !in_array($tipo_usuario, $permitidos)) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    validarCsrf();
+
     $usuario_id = filter_input(INPUT_POST, 'usuario_id', FILTER_SANITIZE_NUMBER_INT);
     $descricao = filter_input(INPUT_POST, 'descricao', FILTER_SANITIZE_STRING);
     $valor = str_replace(',', '.', $_POST['valor']);

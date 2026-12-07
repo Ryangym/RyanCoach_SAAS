@@ -41,7 +41,7 @@ if ($_SESSION['tipo_conta'] !== 'personal' && $_SESSION['tipo_conta'] !== 'coach
             <h3><i class="fa-solid fa-ruler-combined"></i> NOVA AVALIAÇÃO</h3>
         </div>
         
-        <form action="actions/avaliacao_add.php" method="POST" enctype="multipart/form-data" id="formAvaliacao">
+        <form action="actions/avaliacao_add.php" method="POST" enctype="multipart/form-data" id="formAvaliacao"><?= csrf_field() ?>
             <input type="hidden" name="aluno_id" id="av_aluno_id" required>
 
             <div class="modal-body-scroll">

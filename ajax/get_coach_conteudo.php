@@ -3,6 +3,7 @@
 if(session_status() === PHP_SESSION_NONE) session_start();
 
 require_once '../config/db_connect.php';
+require_once __DIR__ . '/../helpers/csrf.php';
 
 // Segurança: Garante que é um Coach/Personal acessando
 if (!isset($_SESSION['user_id']) || 
@@ -223,7 +224,7 @@ switch ($pagina) {
                 <div class="modal-content">
                     <button class="modal-close" onclick="closeEditModal()">&times;</button>
                     <h3 class="section-title" style="color: var(--gold); margin-bottom: 20px; text-align: center;"><i class="fa-solid fa-user-pen"></i> Editar Aluno</h3>
-                    <form action="actions/admin_aluno.php" method="POST">
+                    <form action="actions/admin_aluno.php" method="POST">' . csrf_field() . '
                         <input type="hidden" name="acao" value="editar">
                         <input type="hidden" name="id" id="edit_id">
                         <input type="hidden" name="nivel" value="aluno"> <div style="margin-bottom:15px;"><label class="input-label">Nome</label><input type="text" name="nome" id="edit_nome" class="admin-input" required></div>

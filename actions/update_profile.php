@@ -1,6 +1,8 @@
 <?php
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
+require_once '../helpers/upload.php';
 
 // Limite de Upload: 5MB
 const MAX_FILE_SIZE = 5 * 1024 * 1024; 
@@ -8,6 +10,8 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 if (!isset($_SESSION['user_id'])) { die("Acesso negado"); }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    validarCsrf();
+
     $user_id = $_SESSION['user_id'];
     $tipo_conta = $_SESSION['tipo_conta'] ?? '';
     
@@ -53,18 +57,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             exit;
         }
 
-        // B. Verifica Extensão
-        $ext = strtolower(pathinfo($arquivo['name'], PATHINFO_EXTENSION));
-        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-        
-        if (!in_array($ext, $allowed)) {
-            echo "<script>alert('Formato inválido (Use JPG, PNG, WEBP).'); window.history.back();</script>";
-            exit;
-        }
-
-        // C. Verifica Tamanho
-        if ($arquivo['size'] > MAX_FILE_SIZE) {
-            echo "<script>alert('Arquivo maior que 5MB.'); window.history.back();</script>";
+        // B. Verifica o CONTEÚDO real do arquivo (não só a extensão)
+        try {
+            $ext = validarImagemUpload($arquivo, MAX_FILE_SIZE);
+        } catch (Exception $e) {
+            $msg_upload = addslashes($e->getMessage());
+            echo "<script>alert('{$msg_upload}'); window.history.back();</script>";
             exit;
         }
 
@@ -72,9 +70,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $new_name = md5(time() . $user_id) . '.' . $ext;
         $dir = '../assets/uploads/';
         
-        if (!is_dir($dir)) { mkdir($dir, 0777, true); }
+        if (!is_dir($dir)) { mkdir($dir, 0755, true); }
 
         if (move_uploaded_file($arquivo['tmp_name'], $dir . $new_name)) {
+            @chmod($dir . $new_name, 0644);
+            reprocessarImagem($dir . $new_name, $ext);
+
             $sql_foto = ", foto = :foto";
             $path_db = "assets/uploads/" . $new_name;
             $params['foto'] = $path_db;
@@ -111,7 +112,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         echo "<script>alert('Perfil atualizado com sucesso!'); window.location.href='$back_url';</script>";
 
     } catch (PDOException $e) {
-        echo "Erro ao atualizar banco: " . $e->getMessage();
+        error_log('[update_profile] ' . $e->getMessage());
+        echo "<script>alert('Não foi possível salvar suas alterações. Tente novamente.'); window.history.back();</script>";
     }
 }
 ?>

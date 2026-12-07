@@ -1,19 +1,54 @@
 <?php
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
 
-// Captura dados básicos
-$acao = $_REQUEST['acao'] ?? '';
-$aluno_id = $_REQUEST['aluno_id'] ?? 0;
+/**
+ * ============================================================================
+ *  dieta_save.php — Criar / editar / excluir dietas
+ * ============================================================================
+ *  ANTES: qualquer pessoa conseguia apagar ou substituir a dieta de qualquer
+ *  aluno apenas acessando esta URL. Agora cada ação confere permissão.
+ * ============================================================================
+ */
+
+$acao = $_REQUEST['acao'] ?? $_POST['acao'] ?? '';
 
 // Captura a ORIGEM para saber se volta pro Admin, Coach ou Usuário
-$origem = $_REQUEST['origem'] ?? 'admin'; 
+$origem = $_POST['origem'] ?? $_GET['origem'] ?? 'admin';
+if (!in_array($origem, ['admin', 'coach', 'usuario'], true)) {
+    $origem = 'admin';
+}
+
+// Aluno de referência vindo do formulário/URL
+$aluno_id = (int) ($_POST['aluno_id'] ?? $_GET['aluno_id'] ?? 0);
+
+/** Redireciona de volta para a tela de origem. */
+function redirecionarDieta($origem, $aluno_id)
+{
+    if ($origem === 'usuario') {
+        header("Location: ../usuario.php?page=dieta_editor&msg=sucesso");
+    } elseif ($origem === 'coach') {
+        header("Location: ../coach.php?pagina=dieta_editor&id={$aluno_id}&msg=sucesso");
+    } else {
+        header("Location: ../admin.php?pagina=dieta_editor&id={$aluno_id}&msg=sucesso");
+    }
+    exit;
+}
 
 try {
-    // 1. CRIAR DIETA (CABEÇALHO)
+
+    // ============================ 1. CRIAR DIETA ============================
     if ($acao === 'criar_dieta') {
-        $titulo = $_POST['titulo'];
-        $objetivo = $_POST['objetivo'];
+        exigirLogin();
+        exigirPost();
+        validarCsrf();
+
+        $aluno_id = (int) ($_POST['aluno_id'] ?? $aluno_id);
+        exigirAluno($aluno_id);
+
+        $titulo   = $_POST['titulo'] ?? '';
+        $objetivo = $_POST['objetivo'] ?? '';
 
         // Desativa dietas anteriores
         $pdo->prepare("UPDATE dietas SET ativo = 0 WHERE aluno_id = ?")->execute([$aluno_id]);
@@ -22,50 +57,87 @@ try {
         $stmt->execute([$aluno_id, $titulo, $objetivo]);
     }
 
-    // 2. EXCLUIR DIETA INTEIRA
+    // ========================= 2. EXCLUIR DIETA ============================
     elseif ($acao === 'excluir_dieta') {
-        $id = $_GET['id'];
+        exigirLogin();
+        validarCsrf(); // aceita GET com token na URL
+
+        $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+        exigirDonoDietaPor('dieta', $id);
+
         $pdo->prepare("DELETE FROM dietas WHERE id = ?")->execute([$id]);
     }
 
-    // 3. ADICIONAR REFEIÇÃO
+    // ======================= 3. ADICIONAR REFEIÇÃO ==========================
     elseif ($acao === 'add_refeicao') {
-        $dieta_id = $_POST['dieta_id'];
-        $nome = $_POST['nome'];
-        $horario = $_POST['horario'];
-        $ordem = $_POST['ordem'];
+        exigirLogin();
+        exigirPost();
+        validarCsrf();
+
+        $dieta_id = (int) ($_POST['dieta_id'] ?? 0);
+        exigirDonoDietaPor('dieta', $dieta_id);
+
+        $nome    = $_POST['nome'] ?? '';
+        $horario = $_POST['horario'] ?? '';
+        $ordem   = (int) ($_POST['ordem'] ?? 1);
 
         $stmt = $pdo->prepare("INSERT INTO refeicoes (dieta_id, nome, horario, ordem) VALUES (?, ?, ?, ?)");
         $stmt->execute([$dieta_id, $nome, $horario, $ordem]);
     }
 
-    // 4. EXCLUIR REFEIÇÃO
+    // ========================= EXCLUIR REFEIÇÃO ============================
     elseif ($acao === 'excluir_refeicao') {
-        $id = $_GET['id'];
+        exigirLogin();
+        validarCsrf();
+
+        $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+        exigirDonoDietaPor('refeicao', $id);
+
         $pdo->prepare("DELETE FROM refeicoes WHERE id = ?")->execute([$id]);
     }
 
-    // 5. ADICIONAR ITEM (ALIMENTO)
+    // ========================= ADICIONAR ITEM ==============================
     elseif ($acao === 'add_item') {
-        $refeicao_id = $_POST['refeicao_id'];
-        $opcao = $_POST['opcao_numero'];
-        $desc = $_POST['descricao'];
-        $obs = $_POST['observacao'];
+        exigirLogin();
+        exigirPost();
+        validarCsrf();
+
+        $refeicao_id = (int) ($_POST['refeicao_id'] ?? 0);
+        exigirDonoDietaPor('refeicao', $refeicao_id);
+
+        $opcao = (int) ($_POST['opcao_numero'] ?? 1);
+        $desc  = $_POST['descricao'] ?? '';
+        $obs   = $_POST['observacao'] ?? '';
 
         $stmt = $pdo->prepare("INSERT INTO itens_dieta (refeicao_id, opcao_numero, descricao, observacao) VALUES (?, ?, ?, ?)");
         $stmt->execute([$refeicao_id, $opcao, $desc, $obs]);
     }
 
-    // 6. EXCLUIR ITEM
+    // =========================== EXCLUIR ITEM ==============================
     elseif ($acao === 'excluir_item') {
-        $id = $_GET['id'];
+        exigirLogin();
+        validarCsrf();
+
+        $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+        exigirDonoDietaPor('item', $id);
+
         $pdo->prepare("DELETE FROM itens_dieta WHERE id = ?")->execute([$id]);
     }
 
-    // 7. IMPORTAR DIETA
+    // =========================== IMPORTAR DIETA ============================
     elseif ($acao === 'importar_dieta') {
-        $origem_id = $_POST['aluno_origem_id'];
-        $destino_id = $_POST['aluno_destino_id']; // Aluno atual
+        exigirLogin();
+        exigirPost();
+        validarCsrf();
+
+        $origem_id  = (int) ($_POST['aluno_origem_id'] ?? 0);
+        $destino_id = (int) ($_POST['aluno_destino_id'] ?? 0);
+
+        // Permissão nos dois lados: quem copia e de quem copia
+        exigirAluno($destino_id);
+        if ($origem_id) {
+            exigirAluno($origem_id);
+        }
 
         $stmt = $pdo->prepare("SELECT * FROM dietas WHERE aluno_id = ? AND ativo = 1 LIMIT 1");
         $stmt->execute([$origem_id]);
@@ -82,7 +154,7 @@ try {
             $stmtRef->execute([$dietaOrigem['id']]);
             $refeicoes = $stmtRef->fetchAll(PDO::FETCH_ASSOC);
 
-            foreach($refeicoes as $ref) {
+            foreach ($refeicoes as $ref) {
                 $stmtInsRef = $pdo->prepare("INSERT INTO refeicoes (dieta_id, nome, horario, ordem) VALUES (?, ?, ?, ?)");
                 $stmtInsRef->execute([$novaDietaId, $ref['nome'], $ref['horario'], $ref['ordem']]);
                 $novaRefId = $pdo->lastInsertId();
@@ -91,7 +163,7 @@ try {
                 $stmtItens->execute([$ref['id']]);
                 $itens = $stmtItens->fetchAll(PDO::FETCH_ASSOC);
 
-                foreach($itens as $item) {
+                foreach ($itens as $item) {
                     $stmtInsItem = $pdo->prepare("INSERT INTO itens_dieta (refeicao_id, opcao_numero, descricao, observacao) VALUES (?, ?, ?, ?)");
                     $stmtInsItem->execute([$novaRefId, $item['opcao_numero'], $item['descricao'], $item['observacao']]);
                 }
@@ -100,24 +172,14 @@ try {
         $aluno_id = $destino_id;
     }
 
-    // --- REDIRECIONAMENTO FINAL ATUALIZADO ---
-    
-    if ($origem === 'usuario') {
-        // Redireciona o Atleta (Usuario)
-        header("Location: ../usuario.php?page=dieta_editor&msg=sucesso");
-    } 
-    elseif ($origem === 'coach') {
-        // Redireciona o Coach (NOVO)
-        header("Location: ../coach.php?pagina=dieta_editor&id=$aluno_id&msg=sucesso");
-    } 
+    // ========================== AÇÃO DESCONHECIDA ==========================
     else {
-        // Redireciona o Admin (Padrão)
-        header("Location: ../admin.php?pagina=dieta_editor&id=$aluno_id&msg=sucesso");
+        responderErro(400, 'Ação inválida.');
     }
-    exit;
+
+    redirecionarDieta($origem, $aluno_id);
 
 } catch (PDOException $e) {
-    echo "Erro ao salvar: " . $e->getMessage();
-    exit;
+    error_log('[dieta_save] ' . $e->getMessage());
+    responderErro(500, 'Não foi possível salvar a dieta. Tente novamente.');
 }
-?>

@@ -4,6 +4,7 @@ ob_start();
 
 session_start();
 require_once '../config/db_connect.php';
+require_once '../helpers/csrf.php';
 
 // Desativa erros na tela
 error_reporting(0);
@@ -17,6 +18,8 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+validarCsrf();
+
 $criador_id = $_SESSION['user_id'];
 $tipo_conta = $_SESSION['tipo_conta'] ?? 'personal';
 
@@ -29,6 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $aluno_id = $criador_id; 
         } else {
             $aluno_id = filter_input(INPUT_POST, 'aluno_id', FILTER_SANITIZE_NUMBER_INT);
+
+            // Coach só cria treino para aluno vinculado a ele; admin para qualquer um
+            exigirAluno($aluno_id);
         }
 
         $nome_treino = filter_input(INPUT_POST, 'nome', FILTER_SANITIZE_STRING);

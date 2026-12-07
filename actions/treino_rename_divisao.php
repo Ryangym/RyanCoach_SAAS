@@ -2,10 +2,16 @@
 // actions/treino_rename_divisao.php
 session_start();
 require_once '../config/db_connect.php';
-
+require_once '../helpers/csrf.php';
 
 // Recebe os dados JSON
 $data = json_decode(file_get_contents('php://input'), true);
+$GLOBALS['__json_body'] = is_array($data) ? $data : null;
+
+$usuario = exigirLogin();
+exigirPost();
+validarCsrf(true);
+
 $divisao_id = $data['id'] ?? null;
 $novo_nome  = $data['nome'] ?? '';
 
@@ -13,6 +19,9 @@ if (!$divisao_id) {
     echo json_encode(['success' => false, 'message' => 'ID inválido']);
     exit;
 }
+
+// Só quem gerencia o treino dono da divisão pode renomear
+exigirDonoDivisao($divisao_id);
 
 try {
     // Atualiza o nome da divisão

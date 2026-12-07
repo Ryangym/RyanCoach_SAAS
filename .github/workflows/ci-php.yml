@@ -1,0 +1,53 @@
+name: Verificação de Sintaxe PHP
+
+# Roda em todo push e PR. É rápido (alguns segundos) e pega o erro mais comum:
+# um ponto e vírgula ou chave faltando que derrubaria a tela do aluno.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Verificar sintaxe de todos os arquivos PHP
+        run: |
+          ERROS=0
+          while IFS= read -r arquivo; do
+            RESULTADO=$(php -l "$arquivo" 2>&1) || {
+              echo "::error file=$arquivo::$RESULTADO"
+              ERROS=$((ERROS + 1))
+            }
+          done < <(find . -name '*.php' \
+                    -not -path './.git/*' \
+                    -not -path './android-app/*' \
+                    -not -path './node_modules/*')
+
+          if [ "$ERROS" -gt 0 ]; then
+            echo ""
+            echo "❌ $ERROS arquivo(s) com erro de sintaxe."
+            exit 1
+          fi
+          echo "✅ Todos os arquivos PHP passaram na verificação."
+
+      - name: Verificar se arquivos de credencial não vazaram
+        run: |
+          # Garante que a senha real nunca entre no repositório
+          if [ -f "config/credentials.php" ] && git ls-files --error-unmatch config/credentials.php >/dev/null 2>&1; then
+            echo "::error::config/credentials.php está versionado no Git! Remova imediatamente."
+            exit 1
+          fi
+          echo "✅ Nenhum arquivo de credencial versionado."

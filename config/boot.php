@@ -8,7 +8,22 @@
  *  Ele é incluído por config/db_connect.php (que por sua vez é incluído por
  *  todas as actions/ajax do sistema), então nada muda nos outros arquivos.
  *
- *  Resolução das credenciais, nesta ordem:
+ *  ---------------------------------------------------------------------------
+ *  DETECÇÃO DE AMBIENTE (importante!)
+ *  ---------------------------------------------------------------------------
+ *  O ambiente é decidido pelo HOSTNAME acessado, nunca pelo IP de quem visita.
+ *  Antes era pelo IP, o que fazia o subdomínio de teste usar o banco de
+ *  produção — um teste podia apagar dados de aluno real.
+ *
+ *    Vertrigo / XAMPP (localhost)      -> 'local'      (banco ryancoach_saas)
+ *    teste.seudominio.com              -> 'teste'      (banco de teste)
+ *    www.seudominio.com / dominio.com  -> 'producao'   (banco real)
+ *
+ *  Os padrões de hostname ficam em config/app.php (chaves 'teste' e 'producao').
+ *
+ *  ---------------------------------------------------------------------------
+ *  ORDEM DE RESOLUÇÃO DAS CREDENCIAIS
+ *  ---------------------------------------------------------------------------
  *    1. config/credentials.php  (fora do Git — o ideal)
  *    2. Credenciais legadas embutidas aqui (modo compatibilidade)
  */
@@ -23,6 +38,15 @@ if (!date_default_timezone_get() || date_default_timezone_get() === 'UTC') {
 // --- FUNÇÕES DE SEGURANÇA / LIMPEZA DE INPUT ---
 require_once __DIR__ . '/../helpers/security.php';
 
+// --- CONFIGURAÇÃO GERAL DO APP (nome, marca, features) ---
+$__app_config = null;
+if (is_file(__DIR__ . '/app.php')) {
+    $__app_config = require __DIR__ . '/app.php';
+    if (!is_array($__app_config)) {
+        $__app_config = null;
+    }
+}
+
 // --- CARREGA AS CREDENCIAIS (se o arquivo existir) ---
 $__credentials_path = __DIR__ . '/credentials.php';
 $__credentials = null;
@@ -34,23 +58,23 @@ if (is_file($__credentials_path)) {
     }
 }
 
-// --- DEFINE O AMBIENTE ---
-// Pode ser forçado com a variável de ambiente APP_ENV = 'local' ou 'producao'.
-$__whitelist = array('127.0.0.1', '::1', 'localhost');
-$__remote_addr = $_SERVER['REMOTE_ADDR'] ?? '';
-$__env_forcado = getenv('APP_ENV') ?: '';
+// ============================================================================
+//  DETECÇÃO DE AMBIENTE PELO HOSTNAME
+// ============================================================================
+// A lógica fica em helpers/flags.php (leve, sem banco), para que páginas
+// como a landing page possam usar a mesma decisão de ambiente.
 
-if ($__env_forcado === 'local' || $__env_forcado === 'producao') {
-    $is_dev = ($__env_forcado === 'local');
-} else {
-    $is_dev = in_array($__remote_addr, $__whitelist, true);
-}
+require_once __DIR__ . '/../helpers/flags.php';
+
+$__ambiente = ambiente_atual();
+$is_dev     = ($__ambiente === 'local');
+$is_teste   = ($__ambiente === 'teste');
 
 // --- ESCOLHE O BLOCO DE CREDENCIAIS ---
 if ($__credentials !== null) {
-    $__bloco = $is_dev
-        ? ($__credentials['local'] ?? array())
-        : ($__credentials['producao'] ?? array());
+    // Credenciais específicas do ambiente; se não existirem, cai no histórico
+    $__bloco = $__credentials[$__ambiente]
+        ?? ($is_dev ? ($__credentials['local'] ?? array()) : ($__credentials['producao'] ?? array()));
 
     $host     = $__bloco['host']   ?? 'localhost';
     $dbname   = $__bloco['dbname'] ?? '';
@@ -59,7 +83,7 @@ if ($__credentials !== null) {
 
     // Se o arquivo foi criado mas a senha ainda é o texto do modelo,
     // avisa no log (sem derrubar o site) e cai para as credenciais legadas.
-    $__senha_placeholder = (strpos((string)$password, 'COLE_AQUI') !== false);
+    $__senha_placeholder = (strpos((string) $password, 'COLE_AQUI') !== false);
 
     if ($__senha_placeholder || $dbname === '' || $username === '') {
         error_log('[RyanCoach][config] config/credentials.php existe mas está incompleto. Usando credenciais legadas.');
@@ -74,8 +98,16 @@ if ($__credentials === null) {
     error_log('[RyanCoach][config] Credenciais legadas em uso. Crie config/credentials.php com a senha nova.');
 
     if ($is_dev) {
+        // Padrão do Vertrigo / XAMPP
         $host     = 'localhost';
         $dbname   = 'ryancoach_saas';
+        $username = 'root';
+        $password = '';
+    } elseif ($is_teste) {
+        // Sem credentials.php e sem banco de teste configurado:
+        // NUNCA apontar para produção. Falha de propósito, com mensagem clara.
+        $host     = 'localhost';
+        $dbname   = 'ryancoach_saas_teste';
         $username = 'root';
         $password = '';
     } else {
@@ -86,16 +118,27 @@ if ($__credentials === null) {
     }
 }
 
+// --- CONSTANTES DO AMBIENTE (usadas pelos .htaccess e pelas views) ---
+if (!defined('AMBIENTE')) {
+    define('AMBIENTE', $__ambiente);
+}
+if (!defined('IS_LOCAL')) {
+    define('IS_LOCAL', $is_dev);
+}
+if (!defined('IS_TESTE')) {
+    define('IS_TESTE', $is_teste);
+}
+
 // --- CONSTANTES DE SEGURANÇA ---
 if (!defined('CSRF_SECRET')) {
-    define('CSRF_SECRET', $__credentials['csrf_secret'] ?? 'ryancoach-csrf-local-key');
+    define('CSRF_SECRET', $__credentials['csrf_secret'] ?? ($__app_config['csrf_secret'] ?? 'ryancoach-csrf-local-key'));
 }
 if (!defined('CSRF_ENFORCE')) {
-    define('CSRF_ENFORCE', (bool)($__credentials['csrf_enforce'] ?? true));
+    define('CSRF_ENFORCE', (bool) ($__credentials['csrf_enforce'] ?? true));
 }
 
 // --- CONEXÃO ---
-unset($__bloco, $__credential_path, $__credentials, $__senha_placeholder, $__env_forcado, $__remote_addr, $__whitelist);
+unset($__bloco, $__credentials_path, $__credentials, $__senha_placeholder, $__app_config);
 
 try {
     $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
@@ -112,16 +155,50 @@ try {
     // Força o fuso horário no MySQL
     $pdo->exec("SET time_zone = '-03:00';");
 
-    // Em produção mantém o comportamento antigo (não vaza erro na tela)
+    // Em produção/teste mantém o comportamento antigo (não vaza erro na tela).
+    // No ambiente local os erros aparecem, para facilitar o desenvolvimento.
     if (!$is_dev) {
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT);
     }
 
 } catch (PDOException $e) {
     if ($is_dev) {
-        die("Erro de Conexão Local: " . $e->getMessage());
-    } else {
-        error_log('[RyanCoach][db] ' . $e->getMessage());
-        die("O sistema está passando por manutenção momentânea.");
+        die(
+            "<h3>Erro de conexão com o banco local</h3>" .
+            "<p>Verifique se o MySQL do Vertrigo está ligado e se o banco <code>" .
+            htmlspecialchars($dbname, ENT_QUOTES, 'UTF-8') .
+            "</code> já foi importado.</p><p><small>" .
+            htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') .
+            "</small></p>"
+        );
     }
+
+    error_log('[RyanCoach][db][' . $__ambiente . '] ' . $e->getMessage());
+
+    if ($is_teste) {
+        // No teste, mostra o nome do banco para facilitar o acerto da configuração
+        die(
+            "Ambiente de teste sem conexão com o banco <strong>" .
+            htmlspecialchars($dbname, ENT_QUOTES, 'UTF-8') .
+            "</strong>. Configure o bloco 'teste' em config/credentials.php."
+        );
+    }
+
+    die("O sistema está passando por manutenção momentânea.");
+}
+
+// ============================================================================
+//  CONSTANTES DA MARCA (para as telas usarem)
+// ============================================================================
+if (!defined('APP_NOME')) {
+    $__app = is_file(__DIR__ . '/app.php') ? require __DIR__ . '/app.php' : array();
+    define('APP_NOME', $__app['nome'] ?? 'Ryan Coach');
+    define('APP_NOME_CURTO', $__app['nome_curto'] ?? APP_NOME);
+    define('APP_SLOGAN', $__app['slogan'] ?? '');
+    define('APP_DESCRICAO', $__app['descricao'] ?? '');
+    define('APP_AUTOR', $__app['autor'] ?? '');
+    define('APP_WHATSAPP', $__app['whatsapp'] ?? '');
+    define('APP_INSTAGRAM', $__app['instagram'] ?? '');
+    define('APP_COR_PRIMARIA', $__app['cor_primaria'] ?? '#FFBA42');
+    unset($__app);
 }

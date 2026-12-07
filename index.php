@@ -1,6 +1,11 @@
 <?php
-// index.php - Ryan Coach Landing Page
-require_once 'includes/head_main.php';
+// index.php - Landing page da plataforma
+require_once __DIR__ . '/helpers/flags.php';
+require_once __DIR__ . '/includes/head_main.php';
+
+// --- QUEM ESTÁ VISITANDO (só um aviso visual, nada muda no funcionamento) ---
+$ambiente_site = ambiente_atual();          // 'local' | 'teste' | 'producao'
+$mostrar_aviso_ambiente = eh_ambiente_de_desenvolvimento();
 ?>
 <head>
     <!-- SEO e Meta Tags Otimizadas para o Google -->
@@ -19,9 +24,40 @@ require_once 'includes/head_main.php';
 
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/menu.css">
+
+<style>
+/* =====================================================================
+   FAIXA DE AMBIENTE — aparece apenas em local/teste
+   (em produção nada é exibido; estes estilos simplesmente não são usados)
+   ===================================================================== */
+/* --- Faixa de ambiente (aparece só em local/teste) --- */
+.faixa-ambiente{
+    position:fixed; top:0; left:0; right:0; z-index:99999;
+    background:linear-gradient(90deg,#ff9f1a,#ce1111);
+    color:#fff; font-size:.78rem; font-weight:700; letter-spacing:.06em;
+    text-align:center; padding:7px 12px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.faixa-ambiente .faixa-host{
+    background:rgba(0,0,0,.28); border-radius:20px; padding:2px 10px;
+    font-weight:500; letter-spacing:0; text-transform:none;
+}
+@media(max-width:520px){ .faixa-ambiente{font-size:.68rem; padding:6px 8px;} }
+body:has(.faixa-ambiente) .saas-nav{ margin-top:32px; }
+</style>
+
 </head>
 
 <body class="saas-body">
+
+<?php if ($mostrar_aviso_ambiente): ?>
+    <div class="faixa-ambiente">
+        <i class="fa-solid fa-flask"></i>
+        AMBIENTE DE <?= strtoupper($ambiente_site) ?> — nada aqui aparece para os alunos
+        <span class="faixa-host"><?= htmlspecialchars(ambiente_hostname(), ENT_QUOTES, 'UTF-8') ?></span>
+    </div>
+<?php endif; ?>
+
 
     <nav class="saas-nav">
         <a href="index.php">

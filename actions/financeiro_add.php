@@ -1,7 +1,7 @@
 <?php
 session_start();
-require_once '../config/db_connect.php';
-require_once '../helpers/csrf.php';
+require_once __DIR__ . '/../config/db_connect.php';
+require_once __DIR__ . '/../helpers/csrf.php';
 header('Content-Type: application/json'); // Importante para o AJAX
 
 // 1. Verifica permissão (Apenas tipo_conta)

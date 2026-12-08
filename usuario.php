@@ -1,8 +1,8 @@
 <?php
-require_once 'includes/session.php';
+require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/helpers/flags.php';
-require_once 'config/db_connect.php';
-require_once 'verificar_plano.php';
+require_once __DIR__ . '/config/db_connect.php';
+require_once __DIR__ . '/verificar_plano.php';
 
 // 1. Verifica se está logado
 if (!isset($_SESSION['user_id'])) {
@@ -53,7 +53,7 @@ if ($dados_usuario['data_expiracao_plano']) {
     <link rel="stylesheet" href="assets/css/atleta.css">
     <link rel="stylesheet" href="assets/css/pdf.css">
 
-    <?php include 'includes/head_main.php'; ?>
+    <?php include __DIR__ . '/includes/head_main.php'; ?>
 
     <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
     <script></script>
@@ -62,7 +62,7 @@ if ($dados_usuario['data_expiracao_plano']) {
     
     <div class="background-overlay"></div>
 
-    <?php include 'includes/sidebar_usuario.php'; ?>
+    <?php include __DIR__ . '/includes/sidebar_usuario.php'; ?>
 
     <main id="conteudo">
         </main>

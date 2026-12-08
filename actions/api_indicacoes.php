@@ -1,6 +1,6 @@
 <?php
 // actions/api_indicacoes.php
-require_once '../config/db_connect.php';
+require_once __DIR__ . '/../config/db_connect.php';
 session_start();
 
 // Segurança básica

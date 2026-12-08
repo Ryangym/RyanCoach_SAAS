@@ -5,7 +5,7 @@
     <link rel="stylesheet" href="assets/css/menu.css">
     <link rel="stylesheet" href="assets/css/planos_ryan.css">
 
-    <?php include 'includes/head_main.php'; ?>
+    <?php include __DIR__ . '/includes/head_main.php'; ?>
 
 </head>
 <body>
@@ -57,7 +57,7 @@
         </div>
     </section>
     
-    <?php include 'includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
 
     <script src="assets/js/navbar.js"></script>
 </body>

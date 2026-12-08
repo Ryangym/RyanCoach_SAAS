@@ -3,7 +3,7 @@ require_once __DIR__ . '/helpers/flags.php'; session_start(); ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <?php include 'includes/head_main.php'; ?>
+    <?php include __DIR__ . '/includes/head_main.php'; ?>
     <title>Sobre o Coach - <?= htmlspecialchars(nome_app(), ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/menu.css">
@@ -241,7 +241,7 @@ require_once __DIR__ . '/helpers/flags.php'; session_start(); ?>
 
     </div>
 
-    <?php include 'includes/footer.php'; ?>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
 
 </body>
 </html>

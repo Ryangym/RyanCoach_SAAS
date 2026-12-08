@@ -1,6 +1,6 @@
 <?php
 // planos.php - Tabela de Preços SaaS
-require_once 'includes/head_main.php';
+require_once __DIR__ . '/includes/head_main.php';
 require_once __DIR__ . '/helpers/flags.php';
 ?>
 <head>
@@ -140,7 +140,7 @@ require_once __DIR__ . '/helpers/flags.php';
         </div>
     </section>
 
-    <?php require_once 'includes/footer.php'; ?>
+    <?php require_once __DIR__ . '/includes/footer.php'; ?>
 
 </body>
 </html>

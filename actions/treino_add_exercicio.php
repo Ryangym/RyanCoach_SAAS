@@ -8,8 +8,8 @@ error_reporting(0);
 ini_set('display_errors', 0);
 
 session_start();
-require_once '../config/db_connect.php';
-require_once '../helpers/csrf.php';
+require_once __DIR__ . '/../config/db_connect.php';
+require_once __DIR__ . '/../helpers/csrf.php';
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

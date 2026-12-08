@@ -1,5 +1,5 @@
 <?php
-require_once 'includes/session.php';
+require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/helpers/flags.php';
 
 // 2. Verifica se o usuário JÁ está logado
@@ -27,7 +27,7 @@ if (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
     <title>Login - <?= htmlspecialchars(nome_app(), ENT_QUOTES, 'UTF-8') ?></title>
     
     <link rel="stylesheet" href="assets/css/login.css">
-    <?php include 'includes/head_main.php'; ?>
+    <?php include __DIR__ . '/includes/head_main.php'; ?>
 </head>
 <body>
 

@@ -1,5 +1,5 @@
 <?php
-require_once 'includes/session.php';
+require_once __DIR__ . '/includes/session.php';
 
 $apk_path = __DIR__ . '/downloads/ryan-coach.apk';
 $apk_disponivel = file_exists($apk_path) && is_readable($apk_path);
@@ -32,7 +32,7 @@ $url_instalacao_h = htmlspecialchars($url_instalacao, ENT_QUOTES, 'UTF-8');
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <?php require_once 'includes/head_main.php'; ?>
+    <?php require_once __DIR__ . '/includes/head_main.php'; ?>
     <title>Baixar App Android | <?= $nome_app_h ?></title>
     <meta name="description" content="Baixe o aplicativo oficial do <?= $nome_app_h ?> para Android (.APK). Mesmo login, treinos, dietas e gráficos sincronizados em tempo real.">
     <link rel="stylesheet" href="assets/css/style.css">
@@ -351,7 +351,7 @@ $url_instalacao_h = htmlspecialchars($url_instalacao, ENT_QUOTES, 'UTF-8');
         </section>
     </main>
 
-    <?php require_once 'includes/footer.php'; ?>
+    <?php require_once __DIR__ . '/includes/footer.php'; ?>
 
     <script>
         let deferredPrompt = null;

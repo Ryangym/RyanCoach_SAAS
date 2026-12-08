@@ -1,9 +1,9 @@
 <?php
-require_once '../includes/session.php';
-require_once '../config/db_connect.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../config/db_connect.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    require_once '../helpers/csrf.php';
+    require_once __DIR__ . '/../helpers/csrf.php';
     validarCsrf();
 
     // 1. Sanitização dos dados recebidos

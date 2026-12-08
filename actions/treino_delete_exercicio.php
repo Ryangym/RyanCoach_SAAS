@@ -2,7 +2,7 @@
 // Limpa buffer para garantir JSON puro
 ob_start();
 
-require_once '../config/db_connect.php';
+require_once __DIR__ . '/../config/db_connect.php';
 
 // Configurações de erro e JSON
 error_reporting(0);

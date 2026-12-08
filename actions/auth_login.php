@@ -2,8 +2,8 @@
 // Limpa qualquer lixo antes do JSON
 ob_start();
 
-require_once '../includes/session.php';
-require_once '../config/db_connect.php';
+require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../config/db_connect.php';
 
 header('Content-Type: application/json');
 

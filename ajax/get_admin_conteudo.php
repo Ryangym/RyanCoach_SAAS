@@ -26,7 +26,7 @@ session_write_close();
 
 switch ($pagina) {
     case 'dashboard':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
 
         // 1. TOTAIS ESTRATÉGICOS (KPIs)
         
@@ -207,7 +207,7 @@ switch ($pagina) {
         break;
 
     case 'alunos':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         // OTIMIZAÇÃO: Limita a 100 usuários iniciais para não travar o carregamento
         // Seleciona apenas colunas necessárias
@@ -467,7 +467,7 @@ switch ($pagina) {
 
     // --- NOVA TELA: LISTA DE AVALIAÇÕES DO ALUNO (Visão Admin) ---
     case 'aluno_avaliacoes':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
         if (!$aluno_id) { echo "ID inválido"; break; }
 
@@ -630,7 +630,7 @@ switch ($pagina) {
 
     // --- NOVA TELA: PROGRESSO DO ALUNO (GRÁFICOS) ---
     case 'aluno_progresso':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
         
         // Busca Nome
@@ -765,8 +765,8 @@ switch ($pagina) {
         break;
 
     case 'aluno_historico':
-        require_once '../config/db_connect.php';
-        require_once '../helpers/tradutor_treino.php'; // Chama o helper de tradução
+        require_once __DIR__ . '/../config/db_connect.php';
+        require_once __DIR__ . '/../helpers/tradutor_treino.php'; // Chama o helper de tradução
         
         // Pega a preferência de idioma do usuário logado (Admin) para não quebrar a lógica de tradução das séries
         $idioma_sessao = $_SESSION['pref_idioma'] ?? 'pt';
@@ -1018,7 +1018,7 @@ switch ($pagina) {
         break;
 
     case 'treinos_editor':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         // 1. LISTAR TREINOS EXISTENTES
         $sql_list = "SELECT t.*, u.nome as nome_aluno, u.foto as foto_aluno 
@@ -1197,7 +1197,7 @@ switch ($pagina) {
         break;
 
     case 'financeiro':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         // --- 1. OTIMIZAÇÃO DE DATAS (Para usar Índices) ---
         // Em vez de MONTH() e YEAR(), usamos BETWEEN (muito mais rápido no SQL)
@@ -1465,8 +1465,8 @@ switch ($pagina) {
 
     
     case 'treino_painel':
-        require_once '../config/db_connect.php';
-        require_once '../helpers/tradutor_treino.php'; // Chama o helper de tradução
+        require_once __DIR__ . '/../config/db_connect.php';
+        require_once __DIR__ . '/../helpers/tradutor_treino.php'; // Chama o helper de tradução
         
         $treino_id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
         $idioma_sessao = $_SESSION['pref_idioma'] ?? 'pt'; // Preferência de idioma do Admin/Coach
@@ -1849,7 +1849,7 @@ switch ($pagina) {
         break;
 
     case 'perfil':
-    require_once '../config/db_connect.php';
+    require_once __DIR__ . '/../config/db_connect.php';
     if(session_status() === PHP_SESSION_NONE) session_start();
     
     $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE id = :id");
@@ -1947,7 +1947,7 @@ switch ($pagina) {
     break;
 
     case 'dieta_editor':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
         
         // --- CORREÇÃO: DETECTA QUEM ESTÁ VENDO (ADMIN OU COACH) ---
@@ -2203,7 +2203,7 @@ switch ($pagina) {
         break;
 
     case 'mensagens':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
 
         // Marca como lida se vier ID na URL
         if(isset($_GET['marcar_lida'])) {
@@ -2274,7 +2274,7 @@ switch ($pagina) {
         break;
 
     case 'gerar_pdf':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         // Verifica se um aluno já foi selecionado
         $aluno_id = isset($_GET['aluno_id']) ? intval($_GET['aluno_id']) : 0;
@@ -2621,7 +2621,7 @@ switch ($pagina) {
 
     // --- NOVO MENU GERAL ADMIN ---
     case 'admin_menu':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $user_id = $_SESSION['user_id'];
         
         $stmt = $pdo->prepare("SELECT nome, email, foto FROM usuarios WHERE id = ?");

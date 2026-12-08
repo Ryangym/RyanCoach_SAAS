@@ -1,6 +1,6 @@
 <?php
 if(session_status() === PHP_SESSION_NONE) session_start();
-require_once '../config/db_connect.php';
+require_once __DIR__ . '/../config/db_connect.php';
 require_once __DIR__ . '/../helpers/csrf.php';
 require_once __DIR__ . '/../helpers/flags.php';
 
@@ -40,7 +40,7 @@ switch ($pagina) {
     case 'listar_treinos_json':
         // Retorna JSON para o Modal montar os botões via JS
         header('Content-Type: application/json');
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         $uid = $_SESSION['user_id'];
         $sql = "SELECT id, nome, nivel_plano, data_inicio FROM treinos WHERE aluno_id = :uid ORDER BY criado_em DESC";
@@ -53,7 +53,7 @@ switch ($pagina) {
     break;
 
     case 'dashboard':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         // --- LÓGICA DE DADOS (DOMINGO A SÁBADO) ---
         $dia_semana_atual = date('w'); // 0 (Dom) a 6 (Sáb)
@@ -268,8 +268,8 @@ switch ($pagina) {
         break;
 
     case 'realizar_treino':
-        require_once '../config/db_connect.php'; 
-        require_once '../helpers/tradutor_treino.php'; // 1. Chama o helper de tradução
+        require_once __DIR__ . '/../config/db_connect.php'; 
+        require_once __DIR__ . '/../helpers/tradutor_treino.php'; // 1. Chama o helper de tradução
         
         if (!isset($_SESSION['user_id'])) { echo "Sessão expirada."; break; }
         
@@ -837,8 +837,8 @@ switch ($pagina) {
 
         
     case 'treinos':
-        require_once '../config/db_connect.php'; 
-        require_once '../helpers/tradutor_treino.php'; // 1. Chama o helper de tradução
+        require_once __DIR__ . '/../config/db_connect.php'; 
+        require_once __DIR__ . '/../helpers/tradutor_treino.php'; // 1. Chama o helper de tradução
         
         // Verifica Sessão
         if (!isset($_SESSION['user_id'])) { echo "Sessão expirada."; break; }
@@ -1178,11 +1178,11 @@ switch ($pagina) {
     if ($plano_aluno === 'start') {
         $titulo_bloqueio = "Histórico Detalhado";
         $texto_bloqueio  = "A análise de evolução de cargas e histórico completo é exclusiva para alunos <strong>PRO</strong>.";
-        include '../includes/aviso_bloqueio.php';
+        include __DIR__ . '/../includes/aviso_bloqueio.php';
         break; 
     }
-    require_once '../config/db_connect.php';
-    require_once '../helpers/tradutor_treino.php'; // Chama o helper de tradução
+    require_once __DIR__ . '/../config/db_connect.php';
+    require_once __DIR__ . '/../helpers/tradutor_treino.php'; // Chama o helper de tradução
 
     $aluno_id = $_SESSION['user_id'];
     $data_ref = $_GET['data_ref'] ?? null;
@@ -1485,7 +1485,7 @@ switch ($pagina) {
     break;
 
     case 'perfil':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         if(session_status() === PHP_SESSION_NONE) session_start();
         
         $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE id = :id");
@@ -1569,7 +1569,7 @@ switch ($pagina) {
         break;
 
     case 'avaliacoes':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = $_SESSION['user_id'];
 
         // --- DEFINIÇÃO DAS FUNÇÕES AUXILIARES COM ESTRUTURA INLINE EDIT ---
@@ -1710,10 +1710,10 @@ switch ($pagina) {
         if ($plano_aluno === 'start') {
             $titulo_bloqueio = "Progresso de Avaliações";
             $texto_bloqueio  = "A comparação de medidas entre avaliações e visualização de gráficos é exclusivo para alunos <strong>PRO</strong>.";
-            include '../includes/aviso_bloqueio.php';
+            include __DIR__ . '/../includes/aviso_bloqueio.php';
             break; 
         }
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = $_SESSION['user_id'];
 
         // 1. BUSCA DADOS CRONOLÓGICOS (Antigo -> Novo) para o Gráfico
@@ -1916,7 +1916,7 @@ switch ($pagina) {
 
 
     case 'dieta':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = $_SESSION['user_id'];
         $hoje = date('Y-m-d');
 
@@ -2023,11 +2023,11 @@ switch ($pagina) {
     if ($plano_aluno === 'start') {
         $titulo_bloqueio = "Geração de PDF e Relatórios";
         $texto_bloqueio  = "Exportar treinos, periodização e avaliações é exclusivo para alunos <strong>PRO</strong>.";
-        include '../includes/aviso_bloqueio.php';
+        include __DIR__ . '/../includes/aviso_bloqueio.php';
         break; 
     }
 
-    require_once '../config/db_connect.php';
+    require_once __DIR__ . '/../config/db_connect.php';
     $aluno_id = $_SESSION['user_id'];
     
     // Pega o idioma da sessão, caso contrário assume português
@@ -2304,7 +2304,7 @@ switch ($pagina) {
         // -----------------------------------------------------------------------------------------------------------------------------------------------------
 
     case 'novo_treino':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $user_id = $_SESSION['user_id'];
         $idioma_aluno = $_SESSION['pref_idioma'] ?? 'pt'; // Preferência do usuário logado
 
@@ -2467,8 +2467,8 @@ switch ($pagina) {
     
 
     case 'treino_painel':
-        require_once '../config/db_connect.php';
-        require_once '../helpers/tradutor_treino.php'; // Helper de tradução
+        require_once __DIR__ . '/../config/db_connect.php';
+        require_once __DIR__ . '/../helpers/tradutor_treino.php'; // Helper de tradução
         
         $treino_id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
         $idioma_aluno = $_SESSION['pref_idioma'] ?? 'pt'; // Preferência do usuário logado para as séries
@@ -2976,7 +2976,7 @@ switch ($pagina) {
         break;
 
     case 'dieta_editor':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = $_SESSION['user_id']; 
 
         // 1. Verifica Coach
@@ -3236,7 +3236,7 @@ switch ($pagina) {
         break;
 
     case 'assinatura':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         $aluno_id = $_SESSION['user_id'];
         
@@ -3343,7 +3343,7 @@ switch ($pagina) {
         break;
 
     case 'conquistas':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $user_id = $_SESSION['user_id'];
         
         // --- 1. LÓGICA DA PATENTE PESSOAL ---
@@ -3513,7 +3513,7 @@ switch ($pagina) {
         // Monta o link final
         $link_indica = "{$protocolo}://{$dominio}{$caminho}/login.php?ref={$codigo}";
 
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $user_id = $_SESSION['user_id'];
         
         // Busca dados do usuário e do coach (se tiver)

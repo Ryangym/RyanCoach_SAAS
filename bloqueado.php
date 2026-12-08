@@ -1,5 +1,5 @@
 <?php
-require_once 'includes/session.php';
+require_once __DIR__ . '/includes/session.php';
 // Se o usuário tentar acessar essa página direto sem estar logado, manda pro login
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id'])) {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <?php include 'includes/head_main.php'; ?>
+    <?php include __DIR__ . '/includes/head_main.php'; ?>
     <title>Acesso Expirado</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>

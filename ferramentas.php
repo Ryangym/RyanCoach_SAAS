@@ -1,9 +1,10 @@
-<?php session_start(); ?>
+<?php
+require_once __DIR__ . '/helpers/flags.php'; session_start(); ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <?php include 'includes/head_main.php'; ?>
-    <title>Métricas de Performance - Ryan Coach</title>
+    <title>Métricas de Performance - <?= htmlspecialchars(nome_app(), ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/menu.css">
     

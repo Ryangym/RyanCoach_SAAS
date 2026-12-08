@@ -1,16 +1,16 @@
 <?php
 if(session_status() === PHP_SESSION_NONE) session_start();
 
+require_once __DIR__ . '/../helpers/flags.php';
+
+// Nome da marca no ambiente atual (Ryan Coach / AtletaMacro)
+$__nome_app = nome_app();
+
 // ===== SEGURANÇA: apenas administradores podem carregar este conteúdo =====
 if (!isset($_SESSION['user_id']) || ($_SESSION['tipo_conta'] ?? '') !== 'admin') {
     http_response_code(403);
     exit('<div style="padding:20px; color:#ccc;">Acesso negado.</div>');
 }
-
-// CSRF: precisa estar carregado em QUALQUER página deste arquivo, não só no
-// dashboard. Antes estava dentro do case 'dashboard', então csrf_field() dava
-// "Call to undefined function" ao abrir Gerenciar Usuários.
-require_once __DIR__ . '/../helpers/csrf.php';
 
 $pagina = $_GET['pagina'] ?? 'dashboard';
 
@@ -24,6 +24,7 @@ session_write_close();
 switch ($pagina) {
     case 'dashboard':
         require_once '../config/db_connect.php';
+require_once __DIR__ . '/../helpers/csrf.php';
 
         // 1. TOTAIS ESTRATÉGICOS (KPIs)
         
@@ -2562,7 +2563,7 @@ switch ($pagina) {
                             </div>
                             <h1><strong id="render-aluno-nome">NOME DO ALUNO</strong></h1>
                             <div class="sh-logo">
-                                <img src="assets/img/icones/icon-nav.png" alt="Ryan Coach">
+                                <img src="assets/img/icones/icon-nav.png" alt="' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . '">
                             </div>
                         </div>
                         <div id="pdf-container-treinos"></div>
@@ -2591,7 +2592,7 @@ switch ($pagina) {
                         <div id="pdf-container-micros"></div>
 
                         <div class="sheet-footer">
-                            Gerado por Ryan Coach App
+                            Gerado por ' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . ' App
                         </div>
                     </div>
                 </div>

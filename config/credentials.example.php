@@ -30,9 +30,13 @@ return [
     ],
 
     // ---------------- SUBDOMÍNIO DE TESTE (se usar) ----------------
+    // ⚠️ Use os nomes EXATOS que aparecem em hPanel > Bancos de Dados.
+    // Um caractere errado ("test" em vez de "teste") derruba a conexão e a
+    // tela de login responde "Erro de conexão com o servidor" — que é uma
+    // mensagem enganosa, porque o problema está no banco, não na internet.
     'teste' => [
         'host'   => 'localhost',
-        'dbname' => 'u231438946_ryancoach_teste',
+        'dbname' => 'u231438946_test',
         'user'   => 'u231438946_ryan_teste',
         'pass'   => '',
     ],

@@ -33,7 +33,7 @@ $mostrar_aviso_ambiente = eh_ambiente_de_desenvolvimento();
 /* --- Faixa de ambiente (aparece só em local/teste) --- */
 .faixa-ambiente{
     position:fixed; top:0; left:0; right:0; z-index:99999;
-    background:linear-gradient(90deg,#1e90ff,#003b8e);
+    background: linear-gradient(90deg, #32CD32, #006400);
     color:#fff; font-size:.78rem; font-weight:700; letter-spacing:.06em;
     text-align:center; padding:7px 12px;
     display:flex; align-items:center; justify-content:center; gap:8px;

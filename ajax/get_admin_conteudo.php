@@ -2330,9 +2330,7 @@ switch ($pagina) {
         // PASSO 2: TELA DO GERADOR DE PDF / EXPORTAÇÃO
         // =========================================================================
 
-        $stmt_user = $pdo->prepare("SELECT nome, plano_atual, pref_idioma FROM usuarios WHERE id = ?");
-        $stmt_user->execute([$aluno_id]);
-        $aluno_selecionado = $stmt_user->fetch(PDO::FETCH_ASSOC);
+        $aluno_selecionado = dados_usuario_logado($pdo, $aluno_id);
 
         if (!$aluno_selecionado) {
             echo '<section class="empty-state"><h2>Aluno não encontrado</h2></section>';

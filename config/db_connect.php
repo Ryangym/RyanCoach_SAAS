@@ -9,3 +9,7 @@ require_once __DIR__ . '/boot.php';
 // Funções de autorização (exigirLogin, exigirDonoTreino, ...) disponíveis
 // em qualquer arquivo que já carregue a conexão.
 require_once __DIR__ . '/../helpers/auth.php';
+
+// Dados do usuário logado (dados_usuario_logado / plano_do_usuario).
+// Ficam aqui para não ser preciso lembrar de incluir o helper em cada tela.
+require_once __DIR__ . '/../helpers/usuario.php';

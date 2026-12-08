@@ -14,13 +14,9 @@ $user_id = $_SESSION['user_id'];
 
 // 2. Busca dados atualizados do usuário (CORREÇÃO AQUI)
 // Alteramos 'data_expiracao' para 'data_expiracao_plano' e 'nivel' para 'tipo_conta'
-$sql_user = "SELECT id, nome, email, foto, tipo_conta, plano_atual, data_expiracao_plano 
-             FROM usuarios 
-             WHERE id = :id";
-
-$stmt = $pdo->prepare($sql_user);
-$stmt->execute(['id' => $user_id]);
-$dados_usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+// Reaproveita a consulta já feita por verificar_plano.php nesta requisição
+// (helpers/usuario.php). Nenhuma consulta extra ao banco.
+$dados_usuario = dados_usuario_logado($pdo, $user_id);
 
 // Se o usuário foi deletado mas a sessão continua ativa
 if (!$dados_usuario) {

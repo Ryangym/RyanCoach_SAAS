@@ -1,6 +1,8 @@
 <?php
 // 0. Nome da marca no ambiente atual (Ryan Coach / AtletaMacro)
 require_once __DIR__ . '/../helpers/flags.php';
+// Dados do usuário logado (dados_usuario_logado / plano_do_usuario)
+require_once __DIR__ . '/../helpers/usuario.php';
 $__nome_app = nome_app();
 
 // 1. Garante variáveis padrão
@@ -17,10 +19,7 @@ $primeiro_nome = strtoupper($partes_nome[0]);
 $plano_atual = 'start'; // Padrão
 
 if (isset($pdo) && $user_id) {
-    $stmt = $pdo->prepare("SELECT plano_atual FROM usuarios WHERE id = ?");
-    $stmt->execute([$user_id]);
-    $dado = $stmt->fetch(PDO::FETCH_ASSOC);
-    $plano_atual = $dado['plano_atual'] ?? 'start';
+    $plano_atual = plano_do_usuario($pdo, $user_id);
 }
 
 // Define o Texto e a Cor baseada no plano

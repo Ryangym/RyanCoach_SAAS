@@ -18,11 +18,9 @@ $pagina_raw = $_GET['pagina'] ?? 'dashboard';
 $partes = explode('&', $pagina_raw);
 $pagina = $partes[0];
 
-// --- BUSCA O PLANO DO USUÁRIO NO INÍCIO ---
-$stmt_plano = $pdo->prepare("SELECT plano_atual FROM usuarios WHERE id = ?");
-$stmt_plano->execute([$aluno_id]);
-$dado_user = $stmt_plano->fetch(PDO::FETCH_ASSOC);
-$plano_aluno = $dado_user['plano_atual'] ?? 'start'; // 'start', 'pro', 'coach'
+// --- BUSCA O PLANO DO USUÁRIO NO INÍCIO ('start', 'pro', 'coach') ---
+// Uma consulta por requisição; as telas seguintes reaproveitam (helpers/usuario.php).
+$plano_aluno = plano_do_usuario($pdo, $aluno_id);
 
 $hoje = date('Y-m-d');
 $divisao_req = $_GET['divisao_id'] ?? null; // Usado no Realizar Treino
@@ -2331,10 +2329,7 @@ switch ($pagina) {
         // --- SE CHEGOU AQUI, É ALUNO SEM COACH (SEGUE O FLUXO NORMAL) ---
 
         // 2. Busca o Plano Atual
-        $stmt_p = $pdo->prepare("SELECT plano_atual FROM usuarios WHERE id = ?");
-        $stmt_p->execute([$user_id]);
-        $dados_user = $stmt_p->fetch(PDO::FETCH_ASSOC);
-        $plano_atual = $dados_user['plano_atual'] ?? 'start';
+        $plano_atual = plano_do_usuario($pdo, $user_id);
 
         // 3. Busca os treinos
         $sql = "SELECT * FROM treinos WHERE aluno_id = ? AND ativo = 1 ORDER BY id DESC";
@@ -3240,10 +3235,8 @@ switch ($pagina) {
         
         $aluno_id = $_SESSION['user_id'];
         
-        // 1. ALTERAÇÃO: Adicionei 'data_cadastro' na busca
-        $stmt = $pdo->prepare("SELECT nome, email, plano_atual, data_expiracao_plano, data_cadastro FROM usuarios WHERE id = ?");
-        $stmt->execute([$aluno_id]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        // 1. Dados do aluno (consulta única, já feita no topo desta requisição)
+        $user = dados_usuario_logado($pdo, $aluno_id);
 
         if (!$user) { echo '<p>Erro ao carregar dados.</p>'; break; }
 

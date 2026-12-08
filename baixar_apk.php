@@ -6,7 +6,7 @@
 $apk_path = __DIR__ . '/downloads/ryan-coach.apk';
 
 // Nome que o arquivo recebe no celular do usuário (acompanha a marca)
-$nome_download = 'AtletaMacro.apk';
+$nome_download = 'RyanCoach.apk';
 $cfg_app = __DIR__ . '/config/app.php';
 if (is_file($cfg_app)) {
     $cfg = require $cfg_app;

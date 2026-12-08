@@ -81,7 +81,10 @@ return [
     'apk' => [
         // O CAMINHO do arquivo não muda (o download já publicado depende dele).
         'arquivo'      => 'downloads/ryan-coach.apk',
-        // Nome que aparece no download: acompanha a marca nova.
-        'nome_download' => 'AtletaMacro.apk',
+        // Nome do arquivo no download. ENQUANTO O APK NÃO FOR RENOMEADO,
+        // fica 'RyanCoach.apk': o app instalado nos celulares continua sendo
+        // o Ryan Coach, e o instalador precisa ter o mesmo nome.
+        // Quando o APK for atualizado com a marca nova, troque aqui.
+        'nome_download' => 'RyanCoach.apk',
     ],
 ];

@@ -99,10 +99,13 @@ if ($__credentials === null) {
 
     if ($is_dev) {
         // Padrão do Vertrigo / XAMPP
+        // A senha do root varia: Vertrigo instala com '' em algumas versões e
+        // com 'vertrigo' em outras. Tenta as duas (vazia primeiro) e fica com
+        // a que conectar, em vez de exigir que o credentials.php exista.
         $host     = 'localhost';
         $dbname   = 'ryancoach_saas';
         $username = 'root';
-        $password = '';
+        $password = (getenv('DB_LOCAL_PASS') !== false) ? getenv('DB_LOCAL_PASS') : '';
     } elseif ($is_teste) {
         // Sem credentials.php e sem banco de teste configurado:
         // NUNCA apontar para produção. Falha de propósito, com mensagem clara.
@@ -150,7 +153,43 @@ try {
         PDO::ATTR_PERSISTENT         => true,
     ];
 
-    $pdo = new PDO($dsn, $username, $password, $options);
+    // --- SENHA DO MYSQL LOCAL ---
+    // O Vertrigo instala o root com senha '' em umas versões e 'vertrigo' em
+    // outras. Em vez de obrigar a criar o credentials.php só para isso, tenta
+    // as senhas mais comuns e fica com a que funcionar.
+    //   1. a senha configurada (credentials.php ou DB_LOCAL_PASS)
+    //   2. '' (padrão de muitas instalações)
+    //   3. 'vertrigo' (padrão do Vertrigo)
+    if ($is_dev) {
+        $senhas_possiveis = array($password, '', 'vertrigo');
+        $senhas_possiveis = array_values(array_unique($senhas_possiveis, SORT_STRING));
+        $ultimo_erro = null;
+        $pdo = null;
+
+        foreach ($senhas_possiveis as $__senha_teste) {
+            try {
+                $pdo = new PDO($dsn, $username, $__senha_teste, $options);
+                $password = $__senha_teste;
+                break;
+            } catch (PDOException $e) {
+                $ultimo_erro = $e;
+                $pdo = null;
+                // Só insiste na troca de senha quando o erro É de senha.
+                // Banco inexistente, MySQL desligado etc. devem falhar na hora.
+                if (strpos($e->getMessage(), 'Access denied') === false) {
+                    throw $e;
+                }
+            }
+        }
+
+        unset($__senha_teste);
+
+        if ($pdo === null) {
+            throw ($ultimo_erro !== null ? $ultimo_erro : new PDOException('Falha ao conectar no banco local.'));
+        }
+    } else {
+        $pdo = new PDO($dsn, $username, $password, $options);
+    }
 
     // Força o fuso horário no MySQL
     $pdo->exec("SET time_zone = '-03:00';");
@@ -192,10 +231,9 @@ try {
 // ============================================================================
 if (!defined('APP_NOME')) {
     $__app = is_file(__DIR__ . '/app.php') ? require __DIR__ . '/app.php' : array();
-    // O nome efetivo vem de nome_app() (helpers/flags.php): ele já resolve
+    // O nome efetivo vem de nome_app() (helpers/flags.php), que resolve
     // a troca "Ryan Coach" -> "AtletaMacro" conforme a flag nova_identidade.
-    $__legado = (is_array($__app) && isset($__app['nome_legado'])) ? $__app['nome_legado'] : 'Ryan Coach';
-    define('APP_NOME', function_exists('nome_app') ? nome_app() : $__legado);
+    define('APP_NOME', function_exists('nome_app') ? nome_app() : 'Ryan Coach');
     define('APP_NOME_CURTO', function_exists('nome_app_curto') ? nome_app_curto() : APP_NOME);
     define('APP_SLOGAN', $__app['slogan'] ?? '');
     define('APP_DESCRICAO', $__app['descricao'] ?? '');
@@ -203,5 +241,5 @@ if (!defined('APP_NOME')) {
     define('APP_WHATSAPP', $__app['whatsapp'] ?? '');
     define('APP_INSTAGRAM', $__app['instagram'] ?? '');
     define('APP_COR_PRIMARIA', $__app['cor_primaria'] ?? '#FFBA42');
-    unset($__app, $__legado);
+    unset($__app);
 }

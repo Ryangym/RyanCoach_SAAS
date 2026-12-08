@@ -19,12 +19,14 @@ $nome_admin = $_SESSION['user_nome'] ?? 'Admin';
 $partes_admin = explode(' ', trim($nome_admin));
 $primeiro_nome_admin = strtoupper($partes_admin[0]);
 
+// CSRF antes de fechar a sessão: o token vive nela.
+require_once __DIR__ . '/../helpers/csrf.php';
+
 session_write_close();
 
 switch ($pagina) {
     case 'dashboard':
         require_once '../config/db_connect.php';
-require_once __DIR__ . '/../helpers/csrf.php';
 
         // 1. TOTAIS ESTRATÉGICOS (KPIs)
         

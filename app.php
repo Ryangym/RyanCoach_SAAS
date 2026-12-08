@@ -21,6 +21,12 @@ require_once __DIR__ . '/helpers/flags.php';
 $nome_app   = nome_app();
 $nome_app_h = htmlspecialchars($nome_app, ENT_QUOTES, 'UTF-8');
 $url_instalacao = url_instalacao();
+
+// Nome do arquivo .apk no download.
+// Fica separado do nome da marca: enquanto o APK instalado for o Ryan Coach,
+// o botão tem de dizer "RyanCoach.apk", mesmo que a marca do site seja outra.
+$nome_arquivo_apk = (string) (app_config()['apk']['nome_download'] ?? 'RyanCoach.apk');
+$nome_arquivo_apk = htmlspecialchars($nome_arquivo_apk, ENT_QUOTES, 'UTF-8');
 $url_instalacao_h = htmlspecialchars($url_instalacao, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -303,7 +309,7 @@ $url_instalacao_h = htmlspecialchars($url_instalacao, ENT_QUOTES, 'UTF-8');
                 <?php if ($apk_disponivel): ?>
                     <a href="baixar_apk.php" class="btn-apk-download">
                         <i class="fa-brands fa-android"></i>
-                        <span>Baixar <?= $nome_app_h ?>.apk</span>
+                        <span>Baixar <?= $nome_arquivo_apk ?></span>
                     </a>
                 <?php endif; ?>
 
@@ -323,7 +329,7 @@ $url_instalacao_h = htmlspecialchars($url_instalacao, ENT_QUOTES, 'UTF-8');
             <div class="app-step-card">
                 <div class="step-num">1</div>
                 <h3>Baixe o arquivo APK</h3>
-                <p>Toque no botão <strong>Baixar <?= $nome_app_h ?>.apk</strong> acima e aguarde o download concluir na barra de notificações do seu Android.</p>
+                <p>Toque no botão <strong>Baixar <?= $nome_arquivo_apk ?></strong> acima e aguarde o download concluir na barra de notificações do seu Android.</p>
             </div>
             <div class="app-step-card">
                 <div class="step-num">2</div>

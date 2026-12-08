@@ -1,6 +1,7 @@
 <?php
-require_once 'includes/session.php';
-require_once 'config/db_connect.php';
+require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/helpers/flags.php';
+require_once __DIR__ . '/config/db_connect.php';
 
 // Verifica se está logado e se é ADMIN
 if (!isset($_SESSION['user_id']) || $_SESSION['tipo_conta'] !== 'admin') {
@@ -12,7 +13,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['tipo_conta'] !== 'admin') {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <title>Administrador - Ryan Coach</title>
+    <title>Administrador - <?= htmlspecialchars(nome_app(), ENT_QUOTES, 'UTF-8') ?></title>
     
     <link rel="stylesheet" href="assets/css/user.css"> 
     <link rel="stylesheet" href="assets/css/staff.css">
@@ -20,13 +21,13 @@ if (!isset($_SESSION['user_id']) || $_SESSION['tipo_conta'] !== 'admin') {
 
     <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
 
-    <?php include 'includes/head_main.php'; ?>
+    <?php include __DIR__ . '/includes/head_main.php'; ?>
 </head>
 <body>
     
     <div class="background-overlay"></div>
 
-    <?php include 'includes/sidebar_admin.php'; ?>
+    <?php include __DIR__ . '/includes/sidebar_admin.php'; ?>
 
     <main id="conteudo"></main>
 

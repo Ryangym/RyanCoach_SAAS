@@ -1,7 +1,11 @@
 <?php
 if(session_status() === PHP_SESSION_NONE) session_start();
-require_once '../config/db_connect.php';
+require_once __DIR__ . '/../config/db_connect.php';
 require_once __DIR__ . '/../helpers/csrf.php';
+require_once __DIR__ . '/../helpers/flags.php';
+
+// Nome da marca no ambiente atual (Ryan Coach / AtletaMacro)
+$__nome_app = nome_app();
 
 // ===== SEGURANÇA: exige sessão válida =====
 if (empty($_SESSION['user_id'])) {
@@ -14,11 +18,9 @@ $pagina_raw = $_GET['pagina'] ?? 'dashboard';
 $partes = explode('&', $pagina_raw);
 $pagina = $partes[0];
 
-// --- BUSCA O PLANO DO USUÁRIO NO INÍCIO ---
-$stmt_plano = $pdo->prepare("SELECT plano_atual FROM usuarios WHERE id = ?");
-$stmt_plano->execute([$aluno_id]);
-$dado_user = $stmt_plano->fetch(PDO::FETCH_ASSOC);
-$plano_aluno = $dado_user['plano_atual'] ?? 'start'; // 'start', 'pro', 'coach'
+// --- BUSCA O PLANO DO USUÁRIO NO INÍCIO ('start', 'pro', 'coach') ---
+// Uma consulta por requisição; as telas seguintes reaproveitam (helpers/usuario.php).
+$plano_aluno = plano_do_usuario($pdo, $aluno_id);
 
 $hoje = date('Y-m-d');
 $divisao_req = $_GET['divisao_id'] ?? null; // Usado no Realizar Treino
@@ -36,7 +38,7 @@ switch ($pagina) {
     case 'listar_treinos_json':
         // Retorna JSON para o Modal montar os botões via JS
         header('Content-Type: application/json');
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         $uid = $_SESSION['user_id'];
         $sql = "SELECT id, nome, nivel_plano, data_inicio FROM treinos WHERE aluno_id = :uid ORDER BY criado_em DESC";
@@ -49,7 +51,7 @@ switch ($pagina) {
     break;
 
     case 'dashboard':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         // --- LÓGICA DE DADOS (DOMINGO A SÁBADO) ---
         $dia_semana_atual = date('w'); // 0 (Dom) a 6 (Sáb)
@@ -264,8 +266,8 @@ switch ($pagina) {
         break;
 
     case 'realizar_treino':
-        require_once '../config/db_connect.php'; 
-        require_once '../helpers/tradutor_treino.php'; // 1. Chama o helper de tradução
+        require_once __DIR__ . '/../config/db_connect.php'; 
+        require_once __DIR__ . '/../helpers/tradutor_treino.php'; // 1. Chama o helper de tradução
         
         if (!isset($_SESSION['user_id'])) { echo "Sessão expirada."; break; }
         
@@ -833,8 +835,8 @@ switch ($pagina) {
 
         
     case 'treinos':
-        require_once '../config/db_connect.php'; 
-        require_once '../helpers/tradutor_treino.php'; // 1. Chama o helper de tradução
+        require_once __DIR__ . '/../config/db_connect.php'; 
+        require_once __DIR__ . '/../helpers/tradutor_treino.php'; // 1. Chama o helper de tradução
         
         // Verifica Sessão
         if (!isset($_SESSION['user_id'])) { echo "Sessão expirada."; break; }
@@ -1174,11 +1176,11 @@ switch ($pagina) {
     if ($plano_aluno === 'start') {
         $titulo_bloqueio = "Histórico Detalhado";
         $texto_bloqueio  = "A análise de evolução de cargas e histórico completo é exclusiva para alunos <strong>PRO</strong>.";
-        include '../includes/aviso_bloqueio.php';
+        include __DIR__ . '/../includes/aviso_bloqueio.php';
         break; 
     }
-    require_once '../config/db_connect.php';
-    require_once '../helpers/tradutor_treino.php'; // Chama o helper de tradução
+    require_once __DIR__ . '/../config/db_connect.php';
+    require_once __DIR__ . '/../helpers/tradutor_treino.php'; // Chama o helper de tradução
 
     $aluno_id = $_SESSION['user_id'];
     $data_ref = $_GET['data_ref'] ?? null;
@@ -1481,7 +1483,7 @@ switch ($pagina) {
     break;
 
     case 'perfil':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         if(session_status() === PHP_SESSION_NONE) session_start();
         
         $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE id = :id");
@@ -1565,7 +1567,7 @@ switch ($pagina) {
         break;
 
     case 'avaliacoes':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = $_SESSION['user_id'];
 
         // --- DEFINIÇÃO DAS FUNÇÕES AUXILIARES COM ESTRUTURA INLINE EDIT ---
@@ -1706,10 +1708,10 @@ switch ($pagina) {
         if ($plano_aluno === 'start') {
             $titulo_bloqueio = "Progresso de Avaliações";
             $texto_bloqueio  = "A comparação de medidas entre avaliações e visualização de gráficos é exclusivo para alunos <strong>PRO</strong>.";
-            include '../includes/aviso_bloqueio.php';
+            include __DIR__ . '/../includes/aviso_bloqueio.php';
             break; 
         }
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = $_SESSION['user_id'];
 
         // 1. BUSCA DADOS CRONOLÓGICOS (Antigo -> Novo) para o Gráfico
@@ -1912,7 +1914,7 @@ switch ($pagina) {
 
 
     case 'dieta':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = $_SESSION['user_id'];
         $hoje = date('Y-m-d');
 
@@ -2019,11 +2021,11 @@ switch ($pagina) {
     if ($plano_aluno === 'start') {
         $titulo_bloqueio = "Geração de PDF e Relatórios";
         $texto_bloqueio  = "Exportar treinos, periodização e avaliações é exclusivo para alunos <strong>PRO</strong>.";
-        include '../includes/aviso_bloqueio.php';
+        include __DIR__ . '/../includes/aviso_bloqueio.php';
         break; 
     }
 
-    require_once '../config/db_connect.php';
+    require_once __DIR__ . '/../config/db_connect.php';
     $aluno_id = $_SESSION['user_id'];
     
     // Pega o idioma da sessão, caso contrário assume português
@@ -2247,7 +2249,7 @@ switch ($pagina) {
                         </div>
                         <h1><strong id="render-aluno-nome">NOME DO ALUNO</strong></h1>
                         <div class="sh-logo">
-                            <img src="assets/img/icones/icon-nav.png" alt="Ryan Coach">
+                            <img src="assets/img/icones/icon-nav.png" alt="' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . '">
                         </div>
                     </div>
                     <div id="pdf-container-treinos"></div>
@@ -2272,7 +2274,7 @@ switch ($pagina) {
                         </div>
                     </div>
                     <div id="pdf-container-micros"></div>
-                    <div class="sheet-footer">Gerado por Ryan Coach App</div>
+                    <div class="sheet-footer">Gerado por ' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . ' App</div>
                 </div>
             </div>
 
@@ -2300,7 +2302,7 @@ switch ($pagina) {
         // -----------------------------------------------------------------------------------------------------------------------------------------------------
 
     case 'novo_treino':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $user_id = $_SESSION['user_id'];
         $idioma_aluno = $_SESSION['pref_idioma'] ?? 'pt'; // Preferência do usuário logado
 
@@ -2327,10 +2329,7 @@ switch ($pagina) {
         // --- SE CHEGOU AQUI, É ALUNO SEM COACH (SEGUE O FLUXO NORMAL) ---
 
         // 2. Busca o Plano Atual
-        $stmt_p = $pdo->prepare("SELECT plano_atual FROM usuarios WHERE id = ?");
-        $stmt_p->execute([$user_id]);
-        $dados_user = $stmt_p->fetch(PDO::FETCH_ASSOC);
-        $plano_atual = $dados_user['plano_atual'] ?? 'start';
+        $plano_atual = plano_do_usuario($pdo, $user_id);
 
         // 3. Busca os treinos
         $sql = "SELECT * FROM treinos WHERE aluno_id = ? AND ativo = 1 ORDER BY id DESC";
@@ -2463,8 +2462,8 @@ switch ($pagina) {
     
 
     case 'treino_painel':
-        require_once '../config/db_connect.php';
-        require_once '../helpers/tradutor_treino.php'; // Helper de tradução
+        require_once __DIR__ . '/../config/db_connect.php';
+        require_once __DIR__ . '/../helpers/tradutor_treino.php'; // Helper de tradução
         
         $treino_id = filter_input(INPUT_GET, 'id', FILTER_SANITIZE_NUMBER_INT);
         $idioma_aluno = $_SESSION['pref_idioma'] ?? 'pt'; // Preferência do usuário logado para as séries
@@ -2972,7 +2971,7 @@ switch ($pagina) {
         break;
 
     case 'dieta_editor':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $aluno_id = $_SESSION['user_id']; 
 
         // 1. Verifica Coach
@@ -3232,14 +3231,12 @@ switch ($pagina) {
         break;
 
     case 'assinatura':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         $aluno_id = $_SESSION['user_id'];
         
-        // 1. ALTERAÇÃO: Adicionei 'data_cadastro' na busca
-        $stmt = $pdo->prepare("SELECT nome, email, plano_atual, data_expiracao_plano, data_cadastro FROM usuarios WHERE id = ?");
-        $stmt->execute([$aluno_id]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        // 1. Dados do aluno (consulta única, já feita no topo desta requisição)
+        $user = dados_usuario_logado($pdo, $aluno_id);
 
         if (!$user) { echo '<p>Erro ao carregar dados.</p>'; break; }
 
@@ -3339,7 +3336,7 @@ switch ($pagina) {
         break;
 
     case 'conquistas':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $user_id = $_SESSION['user_id'];
         
         // --- 1. LÓGICA DA PATENTE PESSOAL ---
@@ -3509,7 +3506,7 @@ switch ($pagina) {
         // Monta o link final
         $link_indica = "{$protocolo}://{$dominio}{$caminho}/login.php?ref={$codigo}";
 
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         $user_id = $_SESSION['user_id'];
         
         // Busca dados do usuário e do coach (se tiver)
@@ -3659,7 +3656,7 @@ switch ($pagina) {
                     </div>
                 </div>
                 
-                <div style="text-align:center; margin-top:40px; color:#444; font-size:0.7rem;"><p>Ryan Coach App v1.0</p></div>
+                <div style="text-align:center; margin-top:40px; color:#444; font-size:0.7rem;"><p>' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . ' App v1.0</p></div>
                 
                 <div id="modalVincularCoach" class="modal-overlay" style="display:none;">
                     <div class="modal-content" style="max-width:400px; text-align:center;">

@@ -1,6 +1,6 @@
 <?php
-require_once 'includes/session.php';
-require_once 'config/db_connect.php';
+require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/config/db_connect.php';
 
 // 1. VERIFICAÇÃO DE SEGURANÇA
 if (!isset($_SESSION['user_id'])) {
@@ -23,12 +23,12 @@ if ($_SESSION['tipo_conta'] !== 'personal' && $_SESSION['tipo_conta'] !== 'coach
     <link rel="stylesheet" href="assets/css/staff.css">
     <link rel="stylesheet" href="assets/css/pdf.css">
 
-    <?php include 'includes/head_main.php'; ?>
+    <?php include __DIR__ . '/includes/head_main.php'; ?>
 </head>
 <body>
     <div class="background-overlay"></div>
 
-    <?php include 'includes/sidebar_admin.php'; ?>
+    <?php include __DIR__ . '/includes/sidebar_admin.php'; ?>
 
     <main id="conteudo"></main>
 

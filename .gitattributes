@@ -1,0 +1,45 @@
+# ==========================================================
+#  .gitattributes — como o Git trata cada tipo de arquivo
+# ==========================================================
+#
+#  O atributo "binary" vale como -diff -merge -text. Na prática:
+#    - o Git não tenta fazer merge linha a linha (que gera conflito)
+#    - numa divergência, um dos lados é escolhido inteiro
+#
+#  Foi a falta deste arquivo que fez o downloads/ryan-coach.apk
+#  entrar em conflito binário num merge anterior.
+#
+#  Não usamos "text=auto" de propósito: ele renormalizaria o repo
+#  inteiro de uma vez (diff gigante) sem ganho prático agora.
+
+# --- APK e artefatos de build ---
+*.apk       binary
+*.aab       binary
+*.jar       binary
+*.keystore  binary
+*.jks       binary
+
+# --- Imagens ---
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.webp      binary
+*.ico       binary
+*.bmp       binary
+
+# --- Fontes ---
+*.woff      binary
+*.woff2     binary
+*.ttf       binary
+*.otf       binary
+*.eot       binary
+
+# --- Documentos e pacotes ---
+*.pdf       binary
+*.zip       binary
+*.gz        binary
+*.7z        binary
+
+# --- SQL de backup (grande, não precisa de diff) ---
+*.sql       binary

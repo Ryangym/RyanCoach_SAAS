@@ -1,8 +1,8 @@
 <?php
 session_start();
-require_once '../config/db_connect.php';
-require_once '../helpers/csrf.php';
-require_once '../helpers/upload.php';
+require_once __DIR__ . '/../config/db_connect.php';
+require_once __DIR__ . '/../helpers/csrf.php';
+require_once __DIR__ . '/../helpers/upload.php';
 
 // Limite de Upload: 5MB
 const MAX_FILE_SIZE = 5 * 1024 * 1024; 

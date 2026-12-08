@@ -231,8 +231,10 @@ try {
 // ============================================================================
 if (!defined('APP_NOME')) {
     $__app = is_file(__DIR__ . '/app.php') ? require __DIR__ . '/app.php' : array();
-    define('APP_NOME', $__app['nome'] ?? 'Ryan Coach');
-    define('APP_NOME_CURTO', $__app['nome_curto'] ?? APP_NOME);
+    // O nome efetivo vem de nome_app() (helpers/flags.php), que resolve
+    // a troca "Ryan Coach" -> "AtletaMacro" conforme a flag nova_identidade.
+    define('APP_NOME', function_exists('nome_app') ? nome_app() : 'Ryan Coach');
+    define('APP_NOME_CURTO', function_exists('nome_app_curto') ? nome_app_curto() : APP_NOME);
     define('APP_SLOGAN', $__app['slogan'] ?? '');
     define('APP_DESCRICAO', $__app['descricao'] ?? '');
     define('APP_AUTOR', $__app['autor'] ?? '');

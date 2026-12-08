@@ -21,9 +21,10 @@ $user_id = $_SESSION['user_id'];
 
 // 2. Busca os dados atualizados do usuário no banco
 // É importante buscar do banco e não da sessão, pois o admin pode ter renovado o plano agora
-$stmt = $pdo->prepare("SELECT tipo_conta, data_expiracao_plano FROM usuarios WHERE id = ?");
-$stmt->execute([$user_id]);
-$user = $stmt->fetch(PDO::FETCH_ASSOC);
+// Consulta única da requisição: as telas seguintes reaproveitam este resultado
+// (helpers/usuario.php). Se o admin renovou o plano agora, o valor já vem novo,
+// porque esta é a primeira consulta da requisição.
+$user = dados_usuario_logado($pdo, $user_id);
 
 if ($user) {
     // ADMIN nunca é bloqueado

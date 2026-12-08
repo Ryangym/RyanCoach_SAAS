@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once '../config/db_connect.php';
+require_once __DIR__ . '/../config/db_connect.php';
 header('Content-Type: application/json');
 
 // 1. Verifica permissão (Apenas tipo_conta)

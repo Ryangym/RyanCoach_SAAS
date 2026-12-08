@@ -1,7 +1,8 @@
 <?php
-require_once 'includes/session.php';
-require_once 'config/db_connect.php';
-require_once 'verificar_plano.php';
+require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/helpers/flags.php';
+require_once __DIR__ . '/config/db_connect.php';
+require_once __DIR__ . '/verificar_plano.php';
 
 // 1. Verifica se está logado
 if (!isset($_SESSION['user_id'])) {
@@ -13,13 +14,9 @@ $user_id = $_SESSION['user_id'];
 
 // 2. Busca dados atualizados do usuário (CORREÇÃO AQUI)
 // Alteramos 'data_expiracao' para 'data_expiracao_plano' e 'nivel' para 'tipo_conta'
-$sql_user = "SELECT id, nome, email, foto, tipo_conta, plano_atual, data_expiracao_plano 
-             FROM usuarios 
-             WHERE id = :id";
-
-$stmt = $pdo->prepare($sql_user);
-$stmt->execute(['id' => $user_id]);
-$dados_usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+// Reaproveita a consulta já feita por verificar_plano.php nesta requisição
+// (helpers/usuario.php). Nenhuma consulta extra ao banco.
+$dados_usuario = dados_usuario_logado($pdo, $user_id);
 
 // Se o usuário foi deletado mas a sessão continua ativa
 if (!$dados_usuario) {
@@ -46,13 +43,13 @@ if ($dados_usuario['data_expiracao_plano']) {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <title>Usuário - Ryan Coach</title>
+    <title>Usuário - <?= htmlspecialchars(nome_app(), ENT_QUOTES, 'UTF-8') ?></title>
     
     <link rel="stylesheet" href="assets/css/user.css">
     <link rel="stylesheet" href="assets/css/atleta.css">
     <link rel="stylesheet" href="assets/css/pdf.css">
 
-    <?php include 'includes/head_main.php'; ?>
+    <?php include __DIR__ . '/includes/head_main.php'; ?>
 
     <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
     <script></script>
@@ -61,7 +58,7 @@ if ($dados_usuario['data_expiracao_plano']) {
     
     <div class="background-overlay"></div>
 
-    <?php include 'includes/sidebar_usuario.php'; ?>
+    <?php include __DIR__ . '/includes/sidebar_usuario.php'; ?>
 
     <main id="conteudo">
         </main>

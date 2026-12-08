@@ -1,5 +1,5 @@
 <?php
-require_once '../includes/session.php'; // Inicia a sessão para poder destruí-la
+require_once __DIR__ . '/../includes/session.php'; // Inicia a sessão para poder destruí-la
 session_unset(); // Limpa todas as variáveis
 session_destroy(); // Destrói a sessão no servidor
 

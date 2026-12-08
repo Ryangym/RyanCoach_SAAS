@@ -1,8 +1,8 @@
 <?php
 // actions/treino_registrar.php
 session_start();
-require_once '../config/db_connect.php';
-require_once '../helpers/csrf.php';
+require_once __DIR__ . '/../config/db_connect.php';
+require_once __DIR__ . '/../helpers/csrf.php';
 
 if (!isset($_SESSION['user_id'])) {
     if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') {

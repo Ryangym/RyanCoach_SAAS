@@ -2,7 +2,7 @@
 // Inicia sessão se não estiver iniciada
 if(session_status() === PHP_SESSION_NONE) session_start();
 
-require_once '../config/db_connect.php';
+require_once __DIR__ . '/../config/db_connect.php';
 require_once __DIR__ . '/../helpers/csrf.php';
 
 // Segurança: Garante que é um Coach/Personal acessando
@@ -391,7 +391,7 @@ switch ($pagina) {
 
     // --- FINANCEIRO (Coach) ---
     case 'financeiro':
-        require_once '../config/db_connect.php';
+        require_once __DIR__ . '/../config/db_connect.php';
         
         // Garante que temos o ID do coach (seja da sessão ou variável definida antes)
         $coach_id = $_SESSION['user_id'];
@@ -688,7 +688,7 @@ switch ($pagina) {
     case 'dieta_editor':
     case 'treino_painel':
     case 'perfil':
-        include 'get_admin_conteudo.php';
+        include __DIR__ . '/get_admin_conteudo.php';
         break;
 
     default:

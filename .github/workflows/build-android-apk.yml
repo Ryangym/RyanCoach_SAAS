@@ -9,6 +9,12 @@ on:
         default: 'https://ryanborges.com/login.php'
         type: string
   push:
+    # Só a linha principal recompila o APK. A branch de teste nao pode gerar
+    # APK: o arquivo publicado em downloads/ tem de ficar identico ao da main
+    # (o Android so aceita atualizacao assinada com a MESMA chave; um APK
+    # gerado sem o keystore do CI sai com assinatura de debug e e recusado).
+    branches:
+      - main
     paths:
       - 'android-app/**'
       - '.github/workflows/build-android-apk.yml'

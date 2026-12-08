@@ -6,17 +6,21 @@ require_once __DIR__ . '/includes/head_main.php';
 // --- QUEM ESTÁ VISITANDO (só um aviso visual, nada muda no funcionamento) ---
 $ambiente_site = ambiente_atual();          // 'local' | 'teste' | 'producao'
 $mostrar_aviso_ambiente = eh_ambiente_de_desenvolvimento();
+
+// --- NOME DA MARCA neste ambiente (Ryan Coach / AtletaMacro) ---
+$nome_app = nome_app();
+$nome_app_h = htmlspecialchars($nome_app, ENT_QUOTES, 'UTF-8');
 ?>
 <head>
     <!-- SEO e Meta Tags Otimizadas para o Google -->
-    <title>Ryan Coach App | Sistema de Gerenciamento de Treinos por Ryan Borges</title>
+    <title><?= $nome_app_h ?> App | Sistema de Gerenciamento de Treinos por Ryan Borges</title>
     <meta name="description" content="O sistema definitivo de gerenciamento de treinos criado por Ryan Borges. Periodização, controle de carga e análise de dados para quem busca alta performance.">
-    <meta name="keywords" content="Ryan Borges, Ryan Coach, aplicativo de treino, gestão de treino, SaaS fitness, controle de carga, periodização de treino, consultoria esportiva">
+    <meta name="keywords" content="Ryan Borges, <?= $nome_app_h ?>, aplicativo de treino, gestão de treino, SaaS fitness, controle de carga, periodização de treino, consultoria esportiva">
     <meta name="author" content="Ryan Borges">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph (Para ficar perfeito no WhatsApp, Instagram e Links) -->
-    <meta property="og:title" content="Ryan Coach App | A Evolução é Método">
+    <meta property="og:title" content="<?= $nome_app_h ?> App | A Evolução é Método">
     <meta property="og:description" content="O sistema definitivo de gerenciamento de treinos criado por Ryan Borges. Abandone as planilhas e tenha controle total da sua evolução.">
     <meta property="og:image" content="https://ryanborges.com/assets/img/ryan_coach.webp">
     <meta property="og:url" content="https://ryanborges.com/">
@@ -62,8 +66,8 @@ body:has(.faixa-ambiente) .saas-nav{ margin-top:32px; }
     <nav class="saas-nav">
         <a href="index.php">
             <div class="logo-container">
-                <img src="assets/img/icones/icon-nav.png" alt="Logo Ryan Coach App por Ryan Borges">
-                <h1 class="title">Ryan Coach</h1>
+                <img src="assets/img/icones/icon-nav.png" alt="Logo <?= $nome_app_h ?> App por Ryan Borges">
+                <h1 class="title"><?= $nome_app_h ?></h1>
             </div>
         </a>
         <a href="login.php" class="btn-login-nav">ENTRAR</a>
@@ -96,7 +100,7 @@ body:has(.faixa-ambiente) .saas-nav{ margin-top:32px; }
                                     <h1 class="greeting-main">Olá, <span style="color:var(--gold)">Ryan</span></h1>
                                 </div>
                                 <div class="header-avatar">
-                                    <img alt="Avatar de Usuário Ryan Coach"> </div>
+                                    <img alt="Avatar de Usuário <?= $nome_app_h ?>"> </div>
                             </div>
                             
                             <div class="status-bar-float">
@@ -196,13 +200,13 @@ body:has(.faixa-ambiente) .saas-nav{ margin-top:32px; }
         <div class="container auth-grid">
             <div class="img-frame">
                 <!-- A tag alt aqui é fundamental para aparecer no Google Imagens quando pesquisarem Ryan Borges -->
-                <img src="assets/img/ryan_coach_atualizado-removebg-preview.png" alt="Ryan Borges - Desenvolvedor do sistema Ryan Coach App" class="ryan-photo">
+                <img src="assets/img/ryan_coach_atualizado-removebg-preview.png" alt="Ryan Borges - Desenvolvedor do sistema <?= $nome_app_h ?> App" class="ryan-photo">
             </div>
             <div class="auth-text">
                 <span class="quote-highlight">"Não existe atalho. Existe estratégia."</span>
                 <h3>Performance é algo previsível.</h3>
                 <p>
-                    Criei o <strong>Ryan Coach App</strong> para resolver o maior problema de quem treina: a falta de organização. 
+                    Criei o <strong><?= $nome_app_h ?> App</strong> para resolver o maior problema de quem treina: a falta de organização. 
                     Sem anotação de carga, você não evolui. Sem periodização, você estagna.
                     <br><br>
                     Desenvolvi a plataforma que eu sempre quis ter. Uma ferramenta profissional, feita de quem treina para quem treina, para você ter total autonomia sobre sua evolução.
@@ -223,7 +227,7 @@ body:has(.faixa-ambiente) .saas-nav{ margin-top:32px; }
                 <div class="video-container">
                     <iframe 
                         src="https://www.youtube.com/embed/xiLG2PEPyL8?rel=0&modestbranding=1&controls=1&showinfo=0" 
-                        title="Demonstração do Sistema Ryan Coach por Ryan Borges" 
+                        title="Demonstração do Sistema <?= $nome_app_h ?> por Ryan Borges" 
                         frameborder="0" 
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
                         allowfullscreen>
@@ -276,7 +280,7 @@ body:has(.faixa-ambiente) .saas-nav{ margin-top:32px; }
                 <a href="https://www.instagram.com/joa0michel?igsh=azI1NDlrZ3M0ZGdw" class="review-card">
                     <div class="review-header">
                         <div class="user-info">
-                            <div class="user-avatar"><img src="assets/img/user-reviews/joaomichel.jpeg" alt="Aluno do Ryan Coach App"></div>
+                            <div class="user-avatar"><img src="assets/img/user-reviews/joaomichel.jpeg" alt="Aluno do <?= $nome_app_h ?> App"></div>
                             <div><strong>João</strong><span class="user-tag">Plano Pro</span></div>
                         </div>
                         <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
@@ -288,7 +292,7 @@ Só tenho a agradecer, tem me incentivado pra caramba"</p>
                 <a href="https://www.instagram.com/pedro_azvdo_?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="review-card">
                     <div class="review-header">
                         <div class="user-info">
-                            <div class="user-avatar"><img src="assets/img/user-reviews/pedroazevedo.jpeg" alt="Aluno do Ryan Coach App"></div>
+                            <div class="user-avatar"><img src="assets/img/user-reviews/pedroazevedo.jpeg" alt="Aluno do <?= $nome_app_h ?> App"></div>
                             <div><strong>Pedro Azevedo</strong><span class="user-tag">Plano Start</span></div>
                         </div>
                         <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
@@ -298,7 +302,7 @@ Só tenho a agradecer, tem me incentivado pra caramba"</p>
                 <a href="https://www.instagram.com/josiel_borges199?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="review-card">
                     <div class="review-header">
                         <div class="user-info">
-                            <div class="user-avatar"><img src="assets/img/user-reviews/josiel.jpeg" alt="Aluno do Ryan Coach App"></div>
+                            <div class="user-avatar"><img src="assets/img/user-reviews/josiel.jpeg" alt="Aluno do <?= $nome_app_h ?> App"></div>
                             <div><strong>Josiel</strong><span class="user-tag">Plano Pro</span></div>
                         </div>
                         <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
@@ -308,7 +312,7 @@ Só tenho a agradecer, tem me incentivado pra caramba"</p>
                 <a href="https://www.instagram.com/rezende_vitor943?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="review-card">
                     <div class="review-header">
                         <div class="user-info">
-                            <div class="user-avatar"><img src="assets/img/user-reviews/vitor.jpeg" alt="Aluno do Ryan Coach App"></div>
+                            <div class="user-avatar"><img src="assets/img/user-reviews/vitor.jpeg" alt="Aluno do <?= $nome_app_h ?> App"></div>
                             <div><strong>Vitor</strong><span class="user-tag">Plano Start</span></div>
                         </div>
                         <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
@@ -318,7 +322,7 @@ Só tenho a agradecer, tem me incentivado pra caramba"</p>
                 <a href="https://www.instagram.com/gui_ribeiro_374?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="review-card">
                     <div class="review-header">
                         <div class="user-info">
-                            <div class="user-avatar"><img src="assets/img/user-reviews/guilherme.jpeg" alt="Aluno do Ryan Coach App"></div>
+                            <div class="user-avatar"><img src="assets/img/user-reviews/guilherme.jpeg" alt="Aluno do <?= $nome_app_h ?> App"></div>
                             <div><strong>Guilherme</strong><span class="user-tag">Plano Start</span></div>
                         </div>
                         <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
@@ -334,7 +338,7 @@ Só tenho a agradecer, tem me incentivado pra caramba"</p>
             <div class="app-download-box">
                 <div class="app-download-info">
                     <span class="app-pill-tag"><i class="fa-brands fa-android"></i> APP ANDROID (.APK)</span>
-                    <h2>Leve o <span class="text-gold">Ryan Coach</span> para a academia</h2>
+                    <h2>Leve o <span class="text-gold"><?= $nome_app_h ?></span> para a academia</h2>
                     <p>Baixe o aplicativo oficial para Android e acesse seus treinos, cargas, dietas e gráficos em tela cheia, totalmente sincronizado com sua conta do site.</p>
                 </div>
                 <div class="app-download-cta">
@@ -354,6 +358,6 @@ Só tenho a agradecer, tem me incentivado pra caramba"</p>
         </div>
     </section>
 
-    <?php require_once 'includes/footer.php'; ?>
+    <?php require_once __DIR__ . '/includes/footer.php'; ?>
 
 </body>

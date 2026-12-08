@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once '../config/db_connect.php';
+require_once __DIR__ . '/../config/db_connect.php';
 
 // 1. Segurança: Apenas Admin pode acessar
 if (!isset($_SESSION['user_id']) || $_SESSION['tipo_conta'] !== 'admin') {
@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['tipo_conta'] !== 'admin') {
 
 $acao = $_REQUEST['acao'] ?? '';
 
-require_once '../helpers/csrf.php';
+require_once __DIR__ . '/../helpers/csrf.php';
 
 try {
     // Toda alteração de aluno exige token CSRF.

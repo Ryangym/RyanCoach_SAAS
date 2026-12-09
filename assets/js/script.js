@@ -48,7 +48,18 @@ function salvarMicro(event) {
 function deletarExercicio(idExercicio, idTreino) {
     if (confirm('Tem certeza que deseja excluir este exercício?')) {
         
-        fetch('actions/treino_delete_exercicio.php?id=' + idExercicio)
+        // POST (não GET) + token CSRF: exclusão é destrutiva.
+        const corpo = new FormData();
+        corpo.append('id', idExercicio);
+        if (window.CSRF_TOKEN) {
+            corpo.append('csrf_token', window.CSRF_TOKEN);
+        }
+
+        fetch('actions/treino_delete_exercicio.php', {
+            method: 'POST',
+            body: corpo,
+            headers: window.CSRF_TOKEN ? { 'X-CSRF-Token': window.CSRF_TOKEN } : {}
+        })
         .then(response => response.json())
         .then(data => {
             if (data.status === 'success') {

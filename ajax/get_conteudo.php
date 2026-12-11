@@ -2538,7 +2538,7 @@ switch ($pagina) {
         
         // --- CABEÇALHO ---
         echo '
-            <section id="painel-treino" class="fade-in">
+            <section id="painel-treino" class="fade-in" data-treino-id="'.$treino_id.'">
                 <div style="display:flex; align-items:center; gap:20px; margin-bottom:30px;">
                     <button class="btn-action-icon" onclick="carregarConteudo(\'novo_treino\')"><i class="fa-solid fa-arrow-left"></i></button>
                     <div>

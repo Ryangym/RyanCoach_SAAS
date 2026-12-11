@@ -107,10 +107,20 @@ try {
 
     $pdo->commit();
 
+    // Relê do banco: se o UPDATE não pegou (coluna inexistente, trigger,
+    // etc.), a resposta mostra a ordem REAL gravada, não a que enviamos.
+    $stmt_conf = $pdo->prepare(
+        "SELECT id, ordem FROM exercicios WHERE divisao_id = ? ORDER BY ordem ASC, id ASC"
+    );
+    $stmt_conf->execute([$divisao_id]);
+    $confirmado = $stmt_conf->fetchAll(PDO::FETCH_ASSOC);
+
     echo json_encode([
-        'status'  => 'success',
-        'message' => 'Ordem atualizada!',
-        'ordem'   => $ids,
+        'status'     => 'success',
+        'message'    => 'Ordem atualizada!',
+        'divisao_id' => $divisao_id,
+        'enviada'    => $ids,
+        'gravada'    => $confirmado,
     ], JSON_UNESCAPED_UNICODE);
 
 } catch (PDOException $e) {

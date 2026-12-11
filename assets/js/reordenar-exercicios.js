@@ -19,8 +19,19 @@
      `ordem`. Mover um item para fora do grupo é outra funcionalidade —
      mexe no agrupamento, não na ordem.
 
-   A página é recarregada por AJAX a cada exclusão/edição, então este arquivo
-   é escrito para poder rodar várias vezes sem duplicar eventos.
+   IMPORTANTE — ESTE ARQUIVO NÃO TEM ESTADO GLOBAL
+     O painel do treino é carregado por innerHTML dentro da MESMA página
+     (não há navegação). Por isso, qualquer controle guardado só na primeira
+     execução (DOMContentLoaded) vale apenas para o HTML daquele momento.
+     A primeira versão deste arquivo marcava a divisão como "já iniciada" e,
+     depois do primeiro recarregamento do painel, não ligava mais o arraste
+     no HTML novo — o card arrastava (o navegador desenhava o fantasma),
+     mas nada era salvo.
+
+     Solução: nada de estado global. A cada clique dentro do painel,
+     `iniciar()` roda de novo e cria o Sortable apenas nos containers que
+     ainda não têm. Container novo = Sortable novo. Container já iniciado
+     (guardado no próprio elemento) é ignorado, então não duplica.
    ========================================================================== */
 
 (function () {
@@ -32,49 +43,53 @@
         return window.CSRF_TOKEN || '';
     }
 
-    /** Divisão (id do treino_divisoes) a que um card pertence. */
-    function acharDivisao(el) {
-        var container = el.closest('.division-content');
-        return container ? container.id : null;
+    function avisar(msg) {
+        // Diálogo simples, igual ao resto do painel. O sistema não tem toast.
+        alert(msg);
     }
 
-    /** Todo exercício da mesma divisão, na ordem em que está na tela. */
+    /** Id da divisão (treino_divisoes.id) a partir do botão "renomear". */
+    function acharDivisaoId(divisaoEl) {
+        var botao = divisaoEl.querySelector('[onclick*="renomearDivisao"]');
+        if (!botao) return null;
+        var m = (botao.getAttribute('onclick') || '').match(/renomearDivisao\(\s*(\d+)/);
+        return m ? parseInt(m[1], 10) : null;
+    }
+
+    /** Id do treino: vem no atributo data-treino-id do próprio painel. */
+    function acharTreinoId() {
+        var painel = document.getElementById('painel-treino');
+        if (!painel) return null;
+        var id = parseInt(painel.getAttribute('data-treino-id'), 10);
+        return isNaN(id) ? null : id;
+    }
+
+    /** Todo exercício arrastável da divisão, na ordem em que está na tela. */
     function idsEmOrdem(divisaoEl) {
         return Array.prototype.map.call(
             divisaoEl.querySelectorAll('.exercicio-arrastavel'),
             function (card) {
                 return parseInt(card.getAttribute('data-exercicio-id'), 10);
             }
-        );
+        ).filter(function (n) { return !isNaN(n); });
     }
 
-    function avisar(msg, erro) {
-        // Mesmo padrão visual do resto do painel (alert simples), mas sem
-        // travar o arraste: o usuário já viu o alerta em outras telas.
-        if (typeof window.mostrarToast === 'function') {
-            window.mostrarToast(msg, erro);
-        } else {
-            alert(msg);
+    function recarregarPainel(treinoId) {
+        if (treinoId && typeof window.carregarConteudo === 'function') {
+            window.carregarConteudo('treino_painel&id=' + treinoId);
         }
     }
 
-    /** Envia a ordem e, se der certo, recarrega o painel do treino. */
+    /** Envia a ordem da divisão e grava. */
     function salvarOrdem(divisaoEl, treinoId) {
         var lista = idsEmOrdem(divisaoEl);
-        if (!lista.length) return;
+        var divisaoId = acharDivisaoId(divisaoEl);
 
-        var divisaoId = (divisaoEl.id || '').replace('div_', '');
-        // O id real da divisão vem do botão "renomear", que já recebe ele.
-        var botaoRenomear = divisaoEl.querySelector('[onclick^="renomearDivisao"]');
-        if (botaoRenomear) {
-            var m = botaoRenomear.getAttribute('onclick').match(/renomearDivisao\((\d+)/);
-            if (m) divisaoId = m[1];
-        }
-
-        if (!divisaoId || isNaN(parseInt(divisaoId, 10))) {
-            avisar('Não foi possível identificar a divisão. Recarregue a página.', true);
+        if (!divisaoId) {
+            avisar('Não foi possível identificar a divisão. Recarregue a página.');
             return;
         }
+        if (lista.length < 2) return;
 
         divisaoEl.classList.add('salvando-ordem');
 
@@ -85,28 +100,27 @@
                 'X-CSRF-Token': token()
             },
             body: JSON.stringify({
-                divisao_id: parseInt(divisaoId, 10),
+                divisao_id: divisaoId,
                 ordem: lista,
                 csrf_token: token()
             })
         })
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
+        .then(function (r) { return r.text(); })
+        .then(function (texto) {
+            var data = null;
+            try { data = JSON.parse(texto); } catch (e) { data = null; }
+
             if (data && data.status === 'success') {
-                // Recarrega o painel: os números das séries e o resto da tela
-                // passam a refletir a ordem nova.
-                if (typeof window.carregarConteudo === 'function' && treinoId) {
-                    window.carregarConteudo('treino_painel&id=' + treinoId);
-                }
+                recarregarPainel(treinoId);
             } else {
-                avisar((data && data.message) || 'Não foi possível salvar a nova ordem.', true);
-                if (typeof window.carregarConteudo === 'function' && treinoId) {
-                    window.carregarConteudo('treino_painel&id=' + treinoId);
-                }
+                // Mostra o motivo real vindo do servidor (409 = lista mudou,
+                // 419 = token vencido, etc.) em vez de um erro genérico.
+                avisar((data && data.message) || 'Não foi possível salvar a nova ordem.');
+                recarregarPainel(treinoId);
             }
         })
         .catch(function () {
-            avisar('Erro de conexão ao salvar a ordem.', true);
+            avisar('Erro de conexão ao salvar a ordem.');
         })
         .finally(function () {
             divisaoEl.classList.remove('salvando-ordem');
@@ -117,32 +131,23 @@
         if (typeof window.Sortable === 'undefined') return;
 
         var divisoes = document.querySelectorAll('#painel-treino .division-content');
-        if (!divisoes.length) return;
 
         Array.prototype.forEach.call(divisoes, function (divisaoEl) {
-            if (divisaoEl.dataset.ordemAtiva === '1') return; // já iniciado
-            divisaoEl.dataset.ordemAtiva = '1';
-
-            var treinoId = null;
-            var botaoVoltar = document.querySelector('#painel-treino [onclick*="treinos_editor"]');
-            // O id do treino está no onclick dos botões de excluir exercício
-            var botaoExcluir = divisaoEl.querySelector('[onclick^="deletarExercicio"]');
-            if (botaoExcluir) {
-                var m = botaoExcluir.getAttribute('onclick').match(/deletarExercicio\(\d+,\s*(\d+)\)/);
-                if (m) treinoId = m[1];
-            }
-
-            // Só a lista principal da divisão. Cards de bi-set/tri-set não
-            // são arrastáveis (o agrupamento é outro conceito).
+            var treinoId = acharTreinoId();
             var listas = divisaoEl.querySelectorAll('.exercise-list');
+
             Array.prototype.forEach.call(listas, function (lista) {
+                // Já iniciado neste elemento do DOM? Não duplica.
+                if (lista.dataset.sortableAtivo === '1') return;
+                lista.dataset.sortableAtivo = '1';
+
                 window.Sortable.create(lista, {
                     animation: 150,
                     handle: '.drag-handle',
                     draggable: '.exercicio-arrastavel',
                     ghostClass: 'arrastando-fantasma',
                     dragClass: 'arrastando-ativo',
-                    forceFallback: true,   // comportamento igual no desktop e no toque
+                    forceFallback: true,     // mesmo comportamento no PC e no toque
                     fallbackOnBody: true,
                     onEnd: function () {
                         salvarOrdem(divisaoEl, treinoId);
@@ -152,16 +157,17 @@
         });
     }
 
-    // Roda no carregamento e depois de cada navegação AJAX do painel.
     document.addEventListener('DOMContentLoaded', iniciar);
-    document.addEventListener('painelTreinoCarregado', iniciar);
 
-    // Rede de segurança: se o painel aparecer sem disparar o evento acima
-    // (é o que acontece hoje, porque o HTML vem por innerHTML), tenta de novo
-    // quando o usuário clicar em qualquer lugar dentro do painel.
+    // O painel é injetado por innerHTML, então não há evento de navegação.
+    // Roda de novo a cada clique no painel: como os containers novos ainda
+    // não têm `data-sortable-ativo`, eles são iniciados na hora certa.
     document.addEventListener('click', function (e) {
-        if (e.target.closest('#painel-treino')) iniciar();
+        if (e.target.closest('#painel-treino')) {
+            iniciar();
+        }
     }, true);
 
+    // Exposto para outras telas chamarem depois de carregar o painel.
     window.iniciarArrastarExercicios = iniciar;
 })();

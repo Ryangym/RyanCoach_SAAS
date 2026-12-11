@@ -361,6 +361,15 @@ function hubAcao(acao) {
         case "dieta_editor":
             carregarConteudo("dieta_editor&id=" + alunoAtual.id);
             break;
+
+        // Corrida usa a área própria de assets/js/corrida.js
+        case "corrida":
+            if (typeof corridaAbrirEm === "function") {
+                corridaAbrirEm(alunoAtual.id);
+            } else {
+                alert("Recarregue a página para usar o treino de corrida.");
+            }
+            break;
             
         case "treino_editor":
              // Se tiver essa opção no futuro
@@ -464,5 +473,6 @@ window.closeModal = function() {
 <script src="assets/js/script.js"></script>
 <script src="assets/js/vendor/sortable.min.js"></script>
 <script src="assets/js/reordenar-exercicios.js"></script>
+<script src="assets/js/corrida.js"></script>
 </body>
 </html>

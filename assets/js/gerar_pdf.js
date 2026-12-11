@@ -669,6 +669,8 @@ function gerarPDFSelecionado() {
         gerarPeriodizacaoPDF();
     } else if (tipo === 'avaliacao') {
         gerarAvaliacaoPDF(); 
+    } else if (tipo === 'corrida') {
+        gerarCorridaPDF();
     } else {
         gerarFichaCompleta();
     }
@@ -709,6 +711,153 @@ function gerarAvaliacaoPDF() {
 
     // IMPORTANTE: Agora usa 'landscape'
     processarDownload(template, `Avaliacao_${nomeAluno}.pdf`, 'landscape');
+}
+
+/* ============================================================================
+   PDF DE CORRIDA
+   ----------------------------------------------------------------------------
+   Layout: uma coluna por semana (até 4 semanas por página, em paisagem),
+   com as sessões de cada semana dentro do card. Diferente do PDF de
+   periodização (que é 2 colunas com textos de parâmetros), aqui o que
+   importa é a sessão do dia: tipo, distância, tempo, pace e a estrutura.
+   ========================================================================== */
+function gerarCorridaPDF() {
+    const { nomeAluno, configCores } = getPdfData();
+
+    const el = document.getElementById('json-dados-corrida');
+    let dados = null;
+    try { dados = JSON.parse(el ? el.value : 'null'); } catch (e) { dados = null; }
+
+    if (!dados || !dados.semanas || !Object.keys(dados.semanas).length) {
+        alert('Este plano de corrida ainda não tem sessões para gerar o PDF.');
+        return;
+    }
+
+    const template = renderizarTemplateCorrida(dados, nomeAluno, configCores);
+    if (!template) return;
+
+    processarDownload(template, `Corrida_${nomeAluno}.pdf`, 'landscape');
+}
+
+function renderizarTemplateCorrida(dados, nomeAluno, configCores) {
+    const { tema, fundo, borda } = configCores;
+
+    const template = document.getElementById('template-corrida-full');
+    if (!template) {
+        console.error('Erro: Template de corrida não encontrado.');
+        return null;
+    }
+
+    template.querySelector('.pdf-sheet').style.backgroundColor = fundo;
+    document.getElementById('render-aluno-nome-corrida').innerText = nomeAluno;
+    document.getElementById('render-corrida-titulo').innerText = dados.nome || 'TREINO DE CORRIDA';
+
+    const header = template.querySelector('#pdf-header-corrida');
+    if (header) header.style.borderBottom = `4px solid ${tema}`;
+
+    const cores = {
+        leve:         '#4ade80',
+        intervalado:  '#ff6b6b',
+        tempo:        '#fbbf24',
+        regenerativo: '#818cf8',
+        teste:        '#f97316',
+        livre:        '#9ca3af'
+    };
+    const rotulos = {
+        leve: 'Leve', intervalado: 'Intervalado', tempo: 'Ritmo forte',
+        regenerativo: 'Regenerativo', teste: 'Teste', livre: 'Livre'
+    };
+
+    // Datas e resumo do plano
+    const blocoInfo = document.getElementById('pdf-corrida-info');
+    if (blocoInfo) {
+        blocoInfo.style.border = `2px solid ${borda}`;
+        blocoInfo.style.background = tema;
+        const partes = [];
+        if (dados.inicio) partes.push(`Início: ${formatarDataBR(dados.inicio)}`);
+        if (dados.fim) partes.push(`Fim: ${formatarDataBR(dados.fim)}`);
+        partes.push(`${dados.total_semanas || Object.keys(dados.semanas).length} semanas`);
+        partes.push(`${dados.total_sessoes || 0} sessões`);
+        blocoInfo.innerText = partes.join('   •   ');
+    }
+
+    const container = document.getElementById('pdf-container-corrida');
+    container.innerHTML = '';
+
+    const semanas = Object.keys(dados.semanas).map(Number).sort((a, b) => a - b);
+
+    // 4 semanas por "página" (largura 330mm / paisagem)
+    const porPagina = 4;
+
+    for (let i = 0; i < semanas.length; i += porPagina) {
+        const grupo = semanas.slice(i, i + porPagina);
+
+        const pagina = document.createElement('div');
+        pagina.className = 'corrida-pdf-pagina';
+
+        grupo.forEach(semana => {
+            const coluna = document.createElement('div');
+            coluna.className = 'corrida-pdf-semana';
+
+            let html = `<div class="corrida-pdf-semana-titulo" style="background:${tema};">
+                            SEMANA ${semana}
+                        </div>`;
+
+            (dados.semanas[semana] || []).forEach(s => {
+                const cor = cores[s.tipo] || '#9ca3af';
+                const rótulo = rotulos[s.tipo] || s.tipo;
+
+                // Linha de números
+                const nums = [];
+                if (s.distancia_km) nums.push(`${String(s.distancia_km).replace('.', ',')} km`);
+                if (s.duracao_min) nums.push(`${s.duracao_min} min`);
+                if (s.pace_alvo) nums.push(`pace ${s.pace_alvo}`);
+                if (s.zona) nums.push(s.zona);
+
+                html += `<div class="corrida-pdf-sessao" style="border-left:3px solid ${cor};">
+                            <div class="corrida-pdf-sessao-topo">
+                                <span style="color:${cor};">${escaparHtmlPDF(rótulo)}</span>
+                                <span class="corrida-pdf-dia">${escaparHtmlPDF(s.dia || '')}</span>
+                            </div>`;
+
+                if (nums.length) {
+                    html += `<div class="corrida-pdf-nums">${escaparHtmlPDF(nums.join(' • '))}</div>`;
+                }
+                if (s.estrutura) {
+                    html += `<div class="corrida-pdf-estrutura">${escaparHtmlPDF(s.estrutura)}</div>`;
+                }
+                if (s.observacoes) {
+                    html += `<div class="corrida-pdf-obs">${escaparHtmlPDF(s.observacoes)}</div>`;
+                }
+
+                html += `</div>`;
+            });
+
+            coluna.innerHTML = html;
+            pagina.appendChild(coluna);
+        });
+
+        container.appendChild(pagina);
+    }
+
+    // Devolve o ELEMENTO (não o HTML): processarDownload mexe em
+    // template.style antes de renderizar. As outras telas fazem igual.
+    return template;
+}
+
+/** "2026-11-28" -> "28/11/2026" */
+function formatarDataBR(data) {
+    if (!data) return '';
+    const p = String(data).substring(0, 10).split('-');
+    if (p.length !== 3) return data;
+    return `${p[2]}/${p[1]}/${p[0]}`;
+}
+
+/** Escapa texto antes de montar HTML no PDF. */
+function escaparHtmlPDF(texto) {
+    const d = document.createElement('div');
+    d.innerText = texto == null ? '' : String(texto);
+    return d.innerHTML;
 }
 
 function processarDownload(template, filename, orientation) {

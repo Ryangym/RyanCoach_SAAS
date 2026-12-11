@@ -362,6 +362,16 @@ function hubAcao(acao) {
         case 'dieta_editor':
             carregarConteudo('dieta_editor&id=' + alunoSelecionadoAtual.id);
             break;
+
+        // Corrida tem área própria (assets/js/corrida.js), que guarda o painel
+        // e devolve depois — assim o usuário volta exatamente onde estava.
+        case 'corrida':
+            if (typeof corridaAbrirEm === 'function') {
+                corridaAbrirEm(alunoSelecionadoAtual.id);
+            } else {
+                alert('Recarregue a página para usar o treino de corrida.');
+            }
+            break;
         
         // --- NOVO CASE: MODAL DE INDICAÇÕES ---
         case 'indicacoes_modal':
@@ -670,5 +680,6 @@ window.addEventListener('click', function(e) {
 <script src="assets/js/script.js"></script>
 <script src="assets/js/vendor/sortable.min.js"></script>
 <script src="assets/js/reordenar-exercicios.js"></script>
+<script src="assets/js/corrida.js"></script>
 </body>
 </html>

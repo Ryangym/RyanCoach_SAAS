@@ -1,5 +1,6 @@
 <?php
 if(session_status() === PHP_SESSION_NONE) session_start();
+require_once __DIR__ . '/../helpers/corrida.php';
 require_once __DIR__ . '/../config/db_connect.php';
 require_once __DIR__ . '/../helpers/csrf.php';
 require_once __DIR__ . '/../helpers/flags.php';
@@ -2122,6 +2123,18 @@ switch ($pagina) {
     
     $json_treinos = htmlspecialchars(json_encode($dados_treinos), ENT_QUOTES, 'UTF-8');
 
+    // --- CORRIDA (opcional: só existe se o aluno tiver plano) ---
+    // Fica em chave separada para não tocar no JSON de treino/musculação.
+    $json_corrida = 'null';
+    $corrida_planos = corrida_planos_do_aluno($pdo, (int) $_SESSION['user_id']);
+    if (!empty($corrida_planos)) {
+        $cp = $corrida_planos[0];   // o mais recente
+        $json_corrida = htmlspecialchars(
+            json_encode(corrida_dados_pdf($pdo, $cp), JSON_UNESCAPED_UNICODE),
+            ENT_QUOTES, 'UTF-8'
+        );
+    }
+
     echo '<section id="area-relatorios" class="fade-in">
             
             <header class="dash-header-clean">
@@ -2133,6 +2146,7 @@ switch ($pagina) {
 
             <input type="hidden" id="json-dados-treinos" value="'.$json_treinos.'">
             <input type="hidden" id="json-dados-micros" value="'.$json_micros.'">
+            <input type="hidden" id="json-dados-corrida" value="'.$json_corrida.'">
             <input type="hidden" id="json-dados-avaliacoes" value="'.$json_avaliacoes.'">
             <input type="hidden" id="plano-nome-atual" value="'.$plano['nome'].'">
             <input type="hidden" id="idioma_texto_relatorio" value="'.$pref_idioma.'">
@@ -2173,6 +2187,7 @@ switch ($pagina) {
                             <option value="treino">Ficha de Treino (Retrato)</option>
                             <option value="periodizacao">Periodização (Paisagem)</option>
                             <option value="avaliacao">Avaliação Física (Retrato)</option>
+                            <option value="corrida">Treino de Corrida (Paisagem)</option>
                         </select>
                     </div>
 
@@ -2277,6 +2292,31 @@ switch ($pagina) {
                     <div class="sheet-footer">Gerado por ' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . ' App</div>
                 </div>
             </div>
+
+            <div id="template-corrida-full" style="display: none; width: 330mm; min-height: 190mm; background: black; color: #fff;">
+                <div class="pdf-sheet landscape" style="padding: 10px; box-sizing: border-box; display: flex; flex-direction: column;">
+
+                    <div id="pdf-header-corrida" style="display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 4px solid #fff;">
+                        <div class="sh-logo">
+                            <img src="assets/img/icones/icon-nav.png" style="height: 50px; object-fit: contain;">
+                        </div>
+                        <div style="text-align: center; flex: 1;">
+                            <h1 id="render-aluno-nome-corrida" style="font-family: \'Lobster\', cursive; font-size: 35px; margin: 0; text-decoration: none; font-weight: 500;">Nome do Aluno</h1>
+                            <span id="render-corrida-titulo" style="font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #fff; font-weight: bold;">TREINO DE CORRIDA</span>
+                        </div>
+                        <div class="sh-meta" style="text-align: right;">
+                            <span style="color: #fff; font-size: 10px; font-weight: bold;">CORRIDA</span>
+                        </div>
+                    </div>
+
+                    <div id="pdf-corrida-info" style="text-align: center; font-size: 11px; font-weight: bold; padding: 6px; margin-bottom: 10px; letter-spacing: .5px;"></div>
+
+                    <div id="pdf-container-corrida" style="flex: 1;"></div>
+
+                    <div class="sheet-footer">Gerado por ' . htmlspecialchars($__nome_app, ENT_QUOTES, 'UTF-8') . ' App</div>
+                </div>
+            </div>
+
 
             <div id="template-avaliacao-full" style="display:none;">
                 <div class="pdf-sheet">
@@ -3568,6 +3608,13 @@ switch ($pagina) {
                             <i class="fa-solid fa-clock-rotate-left"></i>
                         </div>
                         <span>Histórico</span>
+                    </div>
+
+                    <div class="menu-card" onclick="corridaAbrirForm(0)">
+                        <div class="mc-icon" style="background: rgba(255, 145, 0, 0.1); color: #ff9100;">
+                            <i class="fa-solid fa-person-running"></i>
+                        </div>
+                        <span>Corrida</span>
                     </div>
 
                     <div class="menu-card" onclick="carregarConteudo(\'dieta\')">

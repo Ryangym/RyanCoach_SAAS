@@ -1844,6 +1844,7 @@ function fecharAnimacaoDuolingo() {
 <script src="assets/js/script.js"></script>
 <script src="assets/js/vendor/sortable.min.js"></script>
 <script src="assets/js/reordenar-exercicios.js"></script>
+<script src="assets/js/corrida.js"></script>
 <script src="assets/js/gerar_pdf.js"></script>
 </body>
 </html>

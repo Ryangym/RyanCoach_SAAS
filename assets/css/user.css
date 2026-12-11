@@ -1855,3 +1855,83 @@ section {
 
 /* Desktop Default (Esconde Mobile Header) */
 .mobile-top-bar { display: none; }
+/* ==========================================================================
+   CORRIDA — prescrição e visualização
+   ========================================================================== */
+
+/* Grade do formulário: rótulos em cima, campos lado a lado */
+.corrida-grade {
+    display: flex; flex-wrap: wrap; gap: 12px;
+}
+.corrida-campo {
+    display: flex; flex-direction: column; gap: 5px;
+    flex: 1 1 160px; min-width: 120px;
+}
+.corrida-campo > span {
+    font-size: .7rem; text-transform: uppercase; letter-spacing: .6px;
+    color: #888; font-weight: 700;
+}
+.corrida-campo-largo { flex: 1 1 100%; }
+.corrida-campo-mini  { flex: 0 1 84px; min-width: 74px; }
+
+/* Uma linha de sessão no formulário */
+.corrida-linha {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+    padding: 10px; margin-bottom: 8px;
+    background: rgba(255, 255, 255, .02);
+    border: 1px solid rgba(255, 255, 255, .05);
+    border-radius: 10px;
+}
+.corrida-linha .admin-input { padding: 8px 10px; font-size: .85rem; }
+.corrida-remover {
+    background: transparent; border: 1px solid rgba(255, 66, 66, .4);
+    color: #ff6b6b; width: 34px; height: 34px; border-radius: 8px;
+    cursor: pointer; flex: 0 0 34px; margin-bottom: 2px;
+}
+.corrida-remover:hover { background: rgba(255, 66, 66, .15); }
+
+@media (max-width: 700px) {
+    .corrida-campo-mini { flex: 1 1 30%; }
+    .corrida-linha { gap: 8px; padding: 8px; }
+}
+
+/* Resumo do plano (semana, sessões, distância, tempo) */
+.corrida-resumo {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px; margin-bottom: 18px;
+}
+.corrida-resumo > div {
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid rgba(255, 255, 255, .06);
+    border-radius: 10px; padding: 12px; text-align: center;
+}
+.corrida-resumo strong { display: block; color: var(--gold); font-size: 1.15rem; }
+.corrida-resumo span {
+    font-size: .7rem; text-transform: uppercase; letter-spacing: .6px; color: #777;
+}
+
+/* Semana dentro da visualização */
+.corrida-semana { transition: border-color .2s; }
+.corrida-semana-atual { border-color: rgba(255, 186, 66, .45) !important; }
+
+/* Cartão de uma sessão */
+.corrida-sessao {
+    background: rgba(255, 255, 255, .02);
+    border: 1px solid rgba(255, 255, 255, .05);
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;
+}
+.corrida-sessao:last-child { margin-bottom: 0; }
+.corrida-sessao-topo {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 6px;
+}
+.corrida-sessao-tipo { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.corrida-sessao-dia {
+    font-size: .72rem; color: #aaa; background: rgba(255, 255, 255, .05);
+    padding: 2px 8px; border-radius: 999px; font-weight: 700;
+}
+.corrida-sessao-metricas { color: #bbb; font-size: .85rem; margin-bottom: 4px; }
+.corrida-sessao-metricas b { color: #fff; }
+.corrida-sessao-metricas .sep { color: #444; }
+.corrida-sessao-estrutura { color: #ddd; font-size: .87rem; margin-bottom: 3px; }
+.corrida-sessao-obs { color: #777; font-size: .78rem; font-style: italic; }

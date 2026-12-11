@@ -176,64 +176,77 @@ if (!function_exists('corrida_tipos')) {
             return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         };
 
-        echo '<div class="corrida-linha" data-linha="' . (int) $n . '">';
+        echo '<div class="cr-linha" data-linha="' . (int) $n . '">';
+
+        echo '<div class="cr-linha-topo">';
 
         // Semana
-        echo '<label class="corrida-campo corrida-campo-mini"><span>Sem</span>
-                <select name="sessao_semana[]" class="admin-input">';
+        echo '<label class="cr-campo"><span>Semana</span><select name="sessao_semana[]" class="cr-input">';
         for ($w = 1; $w <= $total_semanas; $w++) {
             echo '<option value="' . $w . '"' . ($w === $semana ? ' selected' : '') . '>' . $w . '</option>';
         }
-        echo '  </select></label>';
+        echo '</select></label>';
 
         // Dia
-        echo '<label class="corrida-campo corrida-campo-mini"><span>Dia</span>
-                <select name="sessao_dia[]" class="admin-input">
-                    <option value=""' . ($dia === null ? ' selected' : '') . '>—</option>';
+        echo '<label class="cr-campo"><span>Dia</span><select name="sessao_dia[]" class="cr-input">';
+        echo '<option value=""' . ($dia === null ? ' selected' : '') . '>—</option>';
         foreach (array('Seg' => 1, 'Ter' => 2, 'Qua' => 3, 'Qui' => 4, 'Sex' => 5, 'Sáb' => 6, 'Dom' => 0) as $rotulo => $valor) {
             echo '<option value="' . $valor . '"' . ($dia === $valor ? ' selected' : '') . '>' . $rotulo . '</option>';
         }
-        echo '  </select></label>';
+        echo '</select></label>';
 
         // Tipo
-        echo '<label class="corrida-campo"><span>Tipo</span>
-                <select name="sessao_tipo[]" class="admin-input">';
+        echo '<label class="cr-campo"><span>Tipo de sessão</span><select name="sessao_tipo[]" class="cr-input">';
         foreach (corrida_tipos() as $chave => $info) {
             echo '<option value="' . $e($chave) . '"' . ($chave === $tipo ? ' selected' : '') . '>' . $e($info['label']) . '</option>';
         }
-        echo '  </select></label>';
+        echo '</select></label>';
 
-        // Distância / duração / pace / zona
-        echo '<label class="corrida-campo corrida-campo-mini"><span>Km</span>
-                <input type="number" step="0.1" min="0" name="sessao_distancia[]" class="admin-input" value="' . $e($distancia) . '" placeholder="5">
+        // Km
+        echo '<label class="cr-campo"><span>Km</span>
+                <input type="number" step="0.1" min="0" name="sessao_distancia[]" class="cr-input"
+                       value="' . $e($distancia) . '" placeholder="—">
               </label>';
 
-        echo '<label class="corrida-campo corrida-campo-mini"><span>Min</span>
-                <input type="number" min="0" name="sessao_duracao[]" class="admin-input" value="' . $e($duracao) . '" placeholder="30">
+        // Min
+        echo '<label class="cr-campo"><span>Min</span>
+                <input type="number" min="0" name="sessao_duracao[]" class="cr-input"
+                       value="' . $e($duracao) . '" placeholder="—">
               </label>';
 
-        echo '<label class="corrida-campo corrida-campo-mini"><span>Pace</span>
-                <input type="text" name="sessao_pace[]" class="admin-input" value="' . $e($pace) . '" placeholder="6:00-6:30">
+        // Pace
+        echo '<label class="cr-campo"><span>Pace</span>
+                <input type="text" name="sessao_pace[]" class="cr-input"
+                       value="' . $e($pace) . '" placeholder="6:00-6:30">
               </label>';
 
-        echo '<label class="corrida-campo corrida-campo-mini"><span>Zona</span>
-                <input type="text" name="sessao_zona[]" class="admin-input" value="' . $e($zona) . '" placeholder="Z2">
+        // Zona
+        echo '<label class="cr-campo"><span>Zona</span>
+                <input type="text" name="sessao_zona[]" class="cr-input"
+                       value="' . $e($zona) . '" placeholder="Z2">
               </label>';
 
-        // Estrutura (ocupa a linha inteira)
-        echo '<label class="corrida-campo corrida-campo-largo"><span>Sessão</span>
-                <input type="text" name="sessao_estrutura[]" class="admin-input" value="' . $e($estrutura) . '" placeholder="Ex: 6x (1min forte / 2min caminhada)">
-              </label>';
+        echo '</div>';   // cr-linha-topo
 
-        echo '<label class="corrida-campo corrida-campo-largo"><span>Observação</span>
-                <input type="text" name="sessao_obs[]" class="admin-input" value="' . $e($obs) . '" placeholder="Ex: sem meta de ritmo">
+        // Descrição da sessão + botão remover
+        echo '<div class="cr-linha-meio">';
+        echo '<label class="cr-campo"><span>O que fazer</span>
+                <input type="text" name="sessao_estrutura[]" class="cr-input"
+                       value="' . $e($estrutura) . '"
+                       placeholder="Ex: 6x (1 min forte / 2 min caminhada)">
               </label>';
-
-        echo '<button type="button" class="corrida-remover" onclick="corridaRemoverLinha(this)" title="Remover esta sessão">
-                <i class="fa-solid fa-xmark"></i>
+        echo '<button type="button" class="cr-remover" onclick="corridaRemoverLinha(this)" title="Remover esta sessão">
+                <i class="fa-solid fa-trash"></i>
               </button>';
-
         echo '</div>';
+
+        // Observação
+        echo '<label class="cr-campo" style="margin-top:10px;"><span>Observação (opcional)</span>
+                <input type="text" name="sessao_obs[]" class="cr-input"
+                       value="' . $e($obs) . '" placeholder="Ex: forte não é sprint">
+              </label>';
+
+        echo '</div>';   // cr-linha
     }
 
     /**

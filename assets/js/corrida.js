@@ -23,36 +23,36 @@
        Área de exibição
        -------------------------------------------------------------------- */
 
-    /**
-     * Área onde as telas de corrida aparecem.
-     *
-     * Por que esconder em vez de substituir o #conteudo:
-     *   basta guardar o painel (display:none) e mostrar a área de corrida.
-     *   Na volta, é só inverter. Sem copiar innerHTML — copiar perdia
-     *   listeners e obrigava a lidar com "o painel mudou nesse meio-tempo".
-     */
+    /* O #conteudo é quem rola a página neste app (o <body> é overflow:hidden).
+       Por isso a área de corrida vive DENTRO dele: se ela ficasse fora,
+       a tela não desceria e o fim do formulário ficaria cortado. */
+
     function area() {
         var el = document.getElementById('area-corrida');
         if (el) return el;
 
         el = document.createElement('div');
         el.id = 'area-corrida';
+        el.className = 'corrida-tela';
         el.style.display = 'none';
 
         var conteudo = document.getElementById('conteudo');
-        if (conteudo && conteudo.parentNode) {
-            conteudo.parentNode.insertBefore(el, conteudo.nextSibling);
-        } else {
-            document.body.appendChild(el);
-        }
+        var alvo = document.getElementById('conteudo-app') || conteudo;
+        (alvo || document.body).appendChild(el);
+
         return el;
     }
 
     function mostrarCorrida() {
-        var conteudo = document.getElementById('conteudo');
-        if (conteudo) conteudo.style.display = 'none';
-
+        // Esconde o conteúdo do painel, mas mantém a área de corrida visível.
+        // Se já estamos numa tela de corrida, não há o que esconder — e
+        // esconder de novo apagaria a tela.
         var a = area();
+        if (a.style.display === 'block') return;
+
+        var app = document.getElementById('conteudo-app');
+        if (app) app.style.display = 'none';
+
         a.style.display = 'block';
     }
 
@@ -69,7 +69,11 @@
             .then(function (r) { return r.text(); })
             .then(function (html) {
                 a.innerHTML = html;
-                a.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                atualizarContador();
+
+                // #conteudo é o container que rola: volta ao topo a cada tela
+                var conteudo = document.getElementById('conteudo');
+                if (conteudo) conteudo.scrollTop = 0;
             })
             .catch(function () {
                 a.innerHTML = '<p style="color:#ff6b6b; padding:20px;">Erro ao carregar a corrida.</p>';
@@ -110,14 +114,17 @@
         carregar(url);
     };
 
-    /** Fecha a área de corrida e devolve o painel exatamente como estava. */
+    /** Fecha a área de corrida e devolve o painel como estava. */
     window.corridaFechar = function () {
         var a = area();
         a.style.display = 'none';
         a.innerHTML = '';
 
+        var app = document.getElementById('conteudo-app');
+        if (app) app.style.display = '';
+
         var conteudo = document.getElementById('conteudo');
-        if (conteudo) conteudo.style.display = '';
+        if (conteudo) conteudo.scrollTop = 0;
     };
 
     /* ----------------------------------------------------------------------
@@ -138,7 +145,7 @@
             // Clona a última linha só como "molde" de estrutura, e limpa tudo:
             // campos de texto e também os <select> (senão a linha nova nasce
             // com a semana/dia/tipo da anterior, que é confuso de editar).
-            var ultima = wrap.querySelector('.corrida-linha');
+            var ultima = wrap.querySelector('.cr-linha');
             if (!ultima) return;
 
             nova = ultima.cloneNode(true);
@@ -152,20 +159,30 @@
         nova.querySelector('select, input').focus();
     }
 
+    /** Mostra "24 sessões" ao lado do título, e atualiza a cada mudança. */
+    function atualizarContador() {
+        var el = document.getElementById('cr-contador');
+        if (!el) return;
+        var n = document.querySelectorAll('#corridaLinhas .cr-linha').length;
+        el.textContent = n > 0 ? '(' + n + ')' : '';
+    }
+
     window.corridaAdicionarLinha = function () {
         adicionarLinha(null);
+        atualizarContador();
     };
 
     window.corridaRemoverLinha = function (botao) {
-        var linha = botao.closest('.corrida-linha');
+        var linha = botao.closest('.cr-linha');
         if (!linha) return;
 
-        var total = document.querySelectorAll('#corridaLinhas .corrida-linha').length;
+        var total = document.querySelectorAll('#corridaLinhas .cr-linha').length;
         if (total <= 1) {
             alert('O plano precisa de pelo menos uma sessão.');
             return;
         }
         linha.remove();
+        atualizarContador();
     };
 
     /**
@@ -181,9 +198,10 @@
         if (!confirm('Substituir as sessões atuais pelo modelo de 12 semanas?')) return;
 
         wrap.innerHTML = '';
-        tpl.content.querySelectorAll('.corrida-linha').forEach(function (linha) {
+        tpl.content.querySelectorAll('.cr-linha').forEach(function (linha) {
             wrap.appendChild(linha.cloneNode(true));
         });
+        atualizarContador();
     };
 
     /* ----------------------------------------------------------------------

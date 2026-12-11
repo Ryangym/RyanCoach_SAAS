@@ -1857,81 +1857,424 @@ section {
 .mobile-top-bar { display: none; }
 /* ==========================================================================
    CORRIDA — prescrição e visualização
+   ==========================================================================
+   Campos próprios (.cr-*): a classe .admin-input NÃO é carregada nesta
+   página, e por isso os campos apareciam brancos, com o estilo padrão do
+   navegador, no meio de uma tela escura.
    ========================================================================== */
 
-/* Grade do formulário: rótulos em cima, campos lado a lado */
-.corrida-grade {
-    display: flex; flex-wrap: wrap; gap: 12px;
-}
-.corrida-campo {
-    display: flex; flex-direction: column; gap: 5px;
-    flex: 1 1 160px; min-width: 120px;
-}
-.corrida-campo > span {
-    font-size: .7rem; text-transform: uppercase; letter-spacing: .6px;
-    color: #888; font-weight: 700;
-}
-.corrida-campo-largo { flex: 1 1 100%; }
-.corrida-campo-mini  { flex: 0 1 84px; min-width: 74px; }
+.corrida-tela { width: 100%; }
 
-/* Uma linha de sessão no formulário */
-.corrida-linha {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
-    padding: 10px; margin-bottom: 8px;
-    background: rgba(255, 255, 255, .02);
-    border: 1px solid rgba(255, 255, 255, .05);
+/* --- Campo base: rótulo em cima, input escuro embaixo ---------------- */
+.cr-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+.cr-campo > span {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    color: #8a8a8a;
+    font-weight: 700;
+}
+
+.cr-input {
+    width: 100%;
+    background: #0d0d0d;
+    border: 1px solid #2e2e2e;
+    color: #f0f0f0;
+    padding: 11px 13px;
+    border-radius: 9px;
+    font-size: .9rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    transition: border-color .2s, box-shadow .2s;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.cr-input::placeholder { color: #555; }
+.cr-input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(255, 186, 66, .12);
+}
+
+/* Select: seta própria (a do navegador fica invisível no fundo escuro) */
+select.cr-input {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%238a8a8a' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 11px;
+    padding-right: 32px;
+    cursor: pointer;
+}
+select.cr-input option { background: #141414; color: #f0f0f0; }
+
+/* Input de data: o ícone do calendário é escuro e some no fundo preto */
+input[type="date"].cr-input::-webkit-calendar-picker-indicator {
+    filter: invert(.7);
+    cursor: pointer;
+}
+input[type="number"].cr-input::-webkit-outer-spin-button,
+input[type="number"].cr-input::-webkit-inner-spin-button { opacity: .35; }
+
+/* --- Cabeçalho da tela ---------------------------------------------- */
+.cr-topo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+.cr-topo h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--gold);
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.2;
+}
+.cr-topo p {
+    color: #7d7d7d;
+    font-size: .85rem;
+    margin: 4px 0 0;
+}
+.cr-topo-acoes {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cr-voltar {
+    width: 40px; height: 40px;
+    flex: 0 0 40px;
     border-radius: 10px;
+    background: #161616;
+    border: 1px solid #2e2e2e;
+    color: #ddd;
+    cursor: pointer;
+    transition: .2s;
 }
-.corrida-linha .admin-input { padding: 8px 10px; font-size: .85rem; }
-.corrida-remover {
-    background: transparent; border: 1px solid rgba(255, 66, 66, .4);
-    color: #ff6b6b; width: 34px; height: 34px; border-radius: 8px;
-    cursor: pointer; flex: 0 0 34px; margin-bottom: 2px;
-}
-.corrida-remover:hover { background: rgba(255, 66, 66, .15); }
+.cr-voltar:hover { border-color: var(--gold); color: var(--gold); }
 
-@media (max-width: 700px) {
-    .corrida-campo-mini { flex: 1 1 30%; }
-    .corrida-linha { gap: 8px; padding: 8px; }
+.cr-btn {
+    background: #161616;
+    border: 1px solid #2e2e2e;
+    color: #ddd;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: .2s;
+    font-family: inherit;
+}
+.cr-btn:hover { border-color: var(--gold); color: var(--gold); }
+.cr-btn-perigo:hover { border-color: #ff5252; color: #ff5252; }
+
+/* --- Cartões de seção ----------------------------------------------- */
+.cr-card {
+    background: rgba(18, 18, 18, .82);
+    border: 1px solid #262626;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+.cr-card-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.cr-card-titulo h3 {
+    margin: 0;
+    color: #fff;
+    font-size: .95rem;
+    letter-spacing: .5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.cr-card-titulo h3 i { color: var(--gold); font-size: .85rem; }
+.cr-contador {
+    color: #666;
+    font-size: .78rem;
+    font-weight: 700;
 }
 
-/* Resumo do plano (semana, sessões, distância, tempo) */
-.corrida-resumo {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-    gap: 10px; margin-bottom: 18px;
+/* --- Grade de dados do plano ---------------------------------------- */
+.cr-grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
 }
-.corrida-resumo > div {
-    background: rgba(255, 255, 255, .03);
-    border: 1px solid rgba(255, 255, 255, .06);
-    border-radius: 10px; padding: 12px; text-align: center;
+.cr-grade .cr-largo { grid-column: 1 / -1; }
+
+/* --- Linha de sessão ------------------------------------------------ */
+.cr-linha {
+    border: 1px solid #242424;
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    background: #131313;
 }
-.corrida-resumo strong { display: block; color: var(--gold); font-size: 1.15rem; }
-.corrida-resumo span {
-    font-size: .7rem; text-transform: uppercase; letter-spacing: .6px; color: #777;
+.cr-linha-topo {
+    display: grid;
+    grid-template-columns: 72px 78px minmax(120px, 1fr) 76px 76px minmax(96px, 1fr) 76px;
+    gap: 9px;
+    align-items: end;
 }
 
-/* Semana dentro da visualização */
-.corrida-semana { transition: border-color .2s; }
-.corrida-semana-atual { border-color: rgba(255, 186, 66, .45) !important; }
+.cr-linha-meio {
+    display: grid;
+    grid-template-columns: 1fr 40px;
+    gap: 9px;
+    align-items: end;
+    margin-top: 10px;
+}
 
-/* Cartão de uma sessão */
-.corrida-sessao {
-    background: rgba(255, 255, 255, .02);
-    border: 1px solid rgba(255, 255, 255, .05);
-    border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;
+.cr-remover {
+    width: 40px; height: 40px;
+    border-radius: 9px;
+    background: rgba(255, 60, 60, .07);
+    border: 1px solid rgba(255, 60, 60, .28);
+    color: #ff6b6b;
+    cursor: pointer;
+    transition: .2s;
 }
-.corrida-sessao:last-child { margin-bottom: 0; }
-.corrida-sessao-topo {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    margin-bottom: 6px;
+.cr-remover:hover { background: rgba(255, 60, 60, .18); }
+
+/* Telas médias: 4 colunas. "Tipo de sessão" e "Pace" ocupam 2 cada,
+   senão o texto do select fica cortado. */
+@media (max-width: 1100px) {
+    .cr-linha-topo { grid-template-columns: repeat(4, 1fr); }
+    .cr-linha-topo > .cr-campo:nth-child(3),
+    .cr-linha-topo > .cr-campo:nth-child(6) { grid-column: span 2; }
 }
-.corrida-sessao-tipo { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
-.corrida-sessao-dia {
-    font-size: .72rem; color: #aaa; background: rgba(255, 255, 255, .05);
-    padding: 2px 8px; border-radius: 999px; font-weight: 700;
+
+/* Celular: 2 colunas, e a linha vira uma pilha legível */
+@media (max-width: 620px) {
+    .cr-linha-topo { grid-template-columns: repeat(2, 1fr); }
+    .cr-linha-topo > .cr-campo:nth-child(3),
+    .cr-linha-topo > .cr-campo:nth-child(6) { grid-column: span 2; }
+    .cr-linha { padding: 11px; }
+    .cr-card { padding: 14px; }
+    .cr-topo h2 { font-size: 1.1rem; }
+    .cr-planos { grid-template-columns: 1fr; }
+    .cr-acoes-fim { flex-direction: column-reverse; }
+    .cr-acoes-fim .cr-btn,
+    .cr-acoes-fim .cr-btn-salvar { width: 100%; justify-content: center; }
 }
-.corrida-sessao-metricas { color: #bbb; font-size: .85rem; margin-bottom: 4px; }
-.corrida-sessao-metricas b { color: #fff; }
-.corrida-sessao-metricas .sep { color: #444; }
-.corrida-sessao-estrutura { color: #ddd; font-size: .87rem; margin-bottom: 3px; }
-.corrida-sessao-obs { color: #777; font-size: .78rem; font-style: italic; }
+
+/* --- Barra de salvar (fixa no rodapé da área que rola) -------------- */
+.cr-acoes-fim {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 4px 0 30px;
+    flex-wrap: wrap;
+}
+.cr-btn-salvar {
+    background: var(--gold);
+    color: #111;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: .85rem;
+    letter-spacing: .5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: .2s;
+    font-family: inherit;
+}
+.cr-btn-salvar:hover { filter: brightness(1.1); }
+.cr-btn-salvar:disabled { opacity: .6; cursor: wait; }
+
+/* --- Cartões da lista de planos ------------------------------------- */
+.cr-planos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+}
+.cr-plano {
+    background: rgba(18, 18, 18, .85);
+    border: 1px solid #262626;
+    border-radius: 14px;
+    padding: 18px;
+    cursor: pointer;
+    transition: .2s;
+    position: relative;
+}
+.cr-plano:hover { border-color: rgba(255, 186, 66, .5); transform: translateY(-2px); }
+.cr-plano-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+.cr-plano-icone {
+    width: 46px; height: 46px;
+    border-radius: 11px;
+    background: rgba(255, 186, 66, .1);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex: 0 0 46px;
+}
+.cr-plano h3 {
+    color: #fff;
+    font-size: 1.02rem;
+    margin: 14px 0 10px;
+    line-height: 1.3;
+}
+.cr-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.cr-tag {
+    font-size: .68rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #202020;
+    color: #bbb;
+    letter-spacing: .3px;
+}
+.cr-tag-ouro { color: var(--gold); }
+.cr-tag-verde { color: #4ade80; }
+.cr-plano-rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #222;
+    font-size: .75rem;
+    color: #666;
+}
+
+/* --- Visualização do plano ------------------------------------------ */
+.cr-resumo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.cr-resumo > div {
+    background: rgba(18, 18, 18, .85);
+    border: 1px solid #262626;
+    border-radius: 12px;
+    padding: 13px 10px;
+    text-align: center;
+}
+.cr-resumo strong {
+    display: block;
+    color: var(--gold);
+    font-size: 1.2rem;
+    line-height: 1.2;
+}
+.cr-resumo span {
+    font-size: .66rem;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: #777;
+    margin-top: 3px;
+    display: block;
+}
+
+.cr-semana {
+    background: rgba(18, 18, 18, .82);
+    border: 1px solid #262626;
+    border-radius: 14px;
+    padding: 15px 16px;
+    margin-bottom: 12px;
+}
+.cr-semana-atual { border-color: rgba(255, 186, 66, .45); }
+.cr-semana-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+}
+.cr-semana-topo h3 {
+    margin: 0;
+    color: #fff;
+    font-size: .86rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+.cr-agora {
+    color: var(--gold);
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .6px;
+}
+.cr-semana-qtd { color: #666; font-size: .74rem; }
+
+.cr-sessao {
+    border-left: 3px solid #555;
+    background: #131313;
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+}
+.cr-sessao:last-child { margin-bottom: 0; }
+.cr-sessao-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+.cr-sessao-tipo {
+    font-size: .74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.cr-sessao-dia {
+    font-size: .68rem;
+    color: #aaa;
+    background: #232323;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+}
+.cr-sessao-nums { color: #b5b5b5; font-size: .83rem; margin-bottom: 4px; }
+.cr-sessao-nums b { color: #fff; }
+.cr-sessao-nums .sep { color: #3d3d3d; margin: 0 2px; }
+.cr-sessao-estrutura { color: #e0e0e0; font-size: .86rem; line-height: 1.45; }
+.cr-sessao-obs { color: #757575; font-size: .76rem; font-style: italic; margin-top: 4px; }
+
+.cr-vazio {
+    text-align: center;
+    padding: 46px 20px;
+    color: #666;
+    border: 1px dashed #2c2c2c;
+    border-radius: 14px;
+}
+.cr-vazio i { font-size: 1.9rem; opacity: .4; margin-bottom: 14px; display: block; }
+.cr-vazio p { margin: 0 0 6px; }
+.cr-vazio p:last-child { font-size: .84rem; color: #555; }
+
+.cr-aviso {
+    background: rgba(255, 186, 66, .07);
+    border: 1px solid rgba(255, 186, 66, .22);
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin-bottom: 16px;
+    color: #d8c9a8;
+    font-size: .84rem;
+    line-height: 1.5;
+}
+.cr-aviso i { color: var(--gold); margin-right: 6px; }

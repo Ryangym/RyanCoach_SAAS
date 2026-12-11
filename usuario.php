@@ -61,7 +61,8 @@ if ($dados_usuario['data_expiracao_plano']) {
     <?php include __DIR__ . '/includes/sidebar_usuario.php'; ?>
 
     <main id="conteudo">
-        </main>
+        <div id="conteudo-app"></div>
+    </main>
 
     <script>
     //----------------- Função Global de Navegação --------------------------

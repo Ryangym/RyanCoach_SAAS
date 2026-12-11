@@ -123,10 +123,10 @@ function corrida_bloqueio_coach()
  *  TELA 1 — LISTA DE PLANOS
  * ========================================================================= */
 if ($pagina === 'corrida') {
-    // Atleta com coach: vê a tela de bloqueio (mesma regra do treino).
-    if ($usuario['eh_atleta'] && corrida_aluno_tem_coach($pdo, $aluno_id)) {
-        corrida_bloqueio_coach();
-    }
+    // Quem prescreve? Aluno com coach NÃO prescreve (mesma regra da ficha de
+    // musculação) — mas PRECISA ver o que o coach prescreveu. Por isso a
+    // lista é liberada para todos e só o botão de criar/editar desaparece.
+    $pode_prescrever = !($usuario['eh_atleta'] && corrida_aluno_tem_coach($pdo, $aluno_id));
 
     $planos = corrida_planos_do_aluno($pdo, $aluno_id);
 
@@ -144,18 +144,29 @@ if ($pagina === 'corrida') {
             <div style="display:flex; gap:8px;">
               <button class="btn-action-icon" style="width:auto; padding:0 14px;" onclick="corridaFechar()" title="Voltar ao painel">
                 <i class="fa-solid fa-xmark"></i> FECHAR
-              </button>
-              <button class="btn-gold" onclick="corridaAbrirForm(0)">
-                <i class="fa-solid fa-plus"></i> NOVO PLANO
-              </button>
+              </button>'
+              . ($pode_prescrever
+                  ? '<button class="btn-gold" onclick="corridaAbrirForm(0)"><i class="fa-solid fa-plus"></i> NOVO PLANO</button>'
+                  : '') . '
             </div>
           </div>';
+
+    if (!$pode_prescrever) {
+        echo '<div class="glass-card" style="padding:12px 16px; margin-bottom:18px; border-left:3px solid var(--gold);">
+                <p style="margin:0; color:#bbb; font-size:.85rem;">
+                  <i class="fa-solid fa-user-lock" style="color:var(--gold);"></i>
+                  Seu treino de corrida é definido pelo seu Treinador — aqui você acompanha o que foi prescrito.
+                </p>
+              </div>';
+    }
 
     if (empty($planos)) {
         echo '<div style="text-align:center; padding:50px; color:#666; border:1px dashed #333; border-radius:12px;">
                 <i class="fa-solid fa-shoe-prints" style="font-size:2rem; opacity:.5; margin-bottom:14px;"></i>
-                <p>Nenhum plano de corrida ainda.</p>
-                <p style="font-size:.85rem;">Crie um plano de 12 semanas ou monte o seu do zero.</p>
+                <p>Nenhum plano de corrida ainda.</p>'
+                . ($pode_prescrever
+                    ? '<p style="font-size:.85rem;">Crie um plano de 12 semanas ou monte o seu do zero.</p>'
+                    : '<p style="font-size:.85rem;">Quando seu Treinador prescrever, ele aparece aqui.</p>') . '
               </div>';
     } else {
         echo '<div class="treinos-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:20px;">';
@@ -172,11 +183,9 @@ if ($pagina === 'corrida') {
                       <div style="background:rgba(218,165,32,.1); width:48px; height:48px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:1.3rem;">
                         <i class="fa-solid fa-person-running"></i>
                       </div>
-                      <div style="display:flex; gap:8px;">
-                        <button class="btn-action-icon" onclick="event.stopPropagation(); corridaAbrirForm(' . (int) $p['id'] . ')" title="Editar">
-                          <i class="fa-solid fa-pen"></i>
-                        </button>
-                      </div>
+                      ' . ($pode_prescrever
+                          ? '<button class="btn-action-icon" onclick="event.stopPropagation(); corridaAbrirForm(' . (int) $p['id'] . ')" title="Editar"><i class="fa-solid fa-pen"></i></button>'
+                          : '') . '
                     </div>
                     <h3 style="color:#fff; margin-top:14px; font-size:1.05rem;">' . htmlspecialchars($p['nome'], ENT_QUOTES, 'UTF-8') . '</h3>
                     <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">

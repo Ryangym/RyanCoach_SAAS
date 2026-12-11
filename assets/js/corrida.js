@@ -6,12 +6,12 @@
    numa área fixa da página (`#area-corrida`), criada no primeiro uso.
 
    Por que uma área própria em vez do #conteudo do painel:
-     não há navegação de página (como no resto do sistema), então guardar o
-     painel anterior em memória e devolvê-lo permite "voltar" sem recarregar
-     a página inteira e sem perder a aba em que o usuário estava.
+     o painel é só escondido (display:none) enquanto a corrida aparece.
+     Voltar é inverter isso — sem recarregar a página e sem perder a aba em
+     que o usuário estava.
 
-   O carregamento do formulário roda os <script> que vêm no HTML? Não precisa:
-   todas as funções usadas no formulário estão neste arquivo.
+   Nenhuma função do HTML carregado depende de <script> inline: tudo o que os
+   botões chamam está neste arquivo, então innerHTML basta.
    ========================================================================== */
 
 (function () {
@@ -23,43 +23,35 @@
        Área de exibição
        -------------------------------------------------------------------- */
 
+    /**
+     * Área onde as telas de corrida aparecem.
+     *
+     * Por que esconder em vez de substituir o #conteudo:
+     *   basta guardar o painel (display:none) e mostrar a área de corrida.
+     *   Na volta, é só inverter. Sem copiar innerHTML — copiar perdia
+     *   listeners e obrigava a lidar com "o painel mudou nesse meio-tempo".
+     */
     function area() {
         var el = document.getElementById('area-corrida');
         if (el) return el;
 
-        // Cria a área e guarda o painel atual para restaurar depois.
         el = document.createElement('div');
         el.id = 'area-corrida';
         el.style.display = 'none';
 
         var conteudo = document.getElementById('conteudo');
         if (conteudo && conteudo.parentNode) {
-            conteudo.parentNode.insertBefore(el, conteudo);
+            conteudo.parentNode.insertBefore(el, conteudo.nextSibling);
         } else {
             document.body.appendChild(el);
         }
         return el;
     }
 
-    function guardarPainel() {
-        var conteudo = document.getElementById('conteudo');
-        if (!conteudo) return;
-
-        // Só guarda uma vez: se já existe cópia, estamos numa tela de corrida
-        // e o painel não mudou.
-        if (document.getElementById('conteudo-guardado')) return;
-
-        var copia = document.createElement('div');
-        copia.id = 'conteudo-guardado';
-        copia.style.display = 'none';
-        copia.innerHTML = conteudo.innerHTML;
-        conteudo.parentNode.insertBefore(copia, conteudo);
-    }
-
     function mostrarCorrida() {
-        guardarPainel();
         var conteudo = document.getElementById('conteudo');
         if (conteudo) conteudo.style.display = 'none';
+
         var a = area();
         a.style.display = 'block';
     }
@@ -118,7 +110,7 @@
         carregar(url);
     };
 
-    /** Fecha a área de corrida e devolve o painel como estava. */
+    /** Fecha a área de corrida e devolve o painel exatamente como estava. */
     window.corridaFechar = function () {
         var a = area();
         a.style.display = 'none';
@@ -126,14 +118,6 @@
 
         var conteudo = document.getElementById('conteudo');
         if (conteudo) conteudo.style.display = '';
-
-        var copia = document.getElementById('conteudo-guardado');
-        if (copia) {
-            // Se o painel foi recarregado por outra ação nesse meio-tempo,
-            // a cópia está velha: nesse caso, descarta em vez de sobrescrever.
-            conteudo.innerHTML = copia.innerHTML;
-            copia.remove();
-        }
     };
 
     /* ----------------------------------------------------------------------

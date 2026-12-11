@@ -1651,8 +1651,19 @@ switch ($pagina) {
                                             $ex_data['series'] = $series;
                                             $ex_json = htmlspecialchars(json_encode($ex_data), ENT_QUOTES, 'UTF-8');
 
+                                            // Exercício solto ganha alça de arraste.
+                                            // Em bi-set/tri-set o card não é arrastável: o grupo é
+                                            // definido por agrupamento_hash e rearrastar um item dele
+                                            // pra fora quebraria o agrupamento.
+                                            $classe_arraste = ($bloco['tipo'] === 'single') ? ' exercicio-arrastavel' : '';
+                                            $atributo_id   = ($bloco['tipo'] === 'single') ? ' data-exercicio-id="'.$ex['id'].'"' : '';
+                                            $alca_arraste  = ($bloco['tipo'] === 'single')
+                                                ? '<span class="drag-handle" title="Segure e arraste para mudar a ordem" aria-label="Arrastar exercício"><i class="fa-solid fa-grip-vertical"></i></span>'
+                                                : '';
+
                                             echo '
-                                            <div class="exercise-card-edit" style="margin-bottom:10px;">
+                                            <div class="exercise-card-edit' . $classe_arraste . '"' . $atributo_id . ' style="margin-bottom:10px;">
+                                                ' . $alca_arraste . '
                                                 <div class="ex-info">
                                                     <span class="ex-meta">'.strtoupper($ex['tipo_mecanica']).'</span>
                                                     <h4>'.$ex['nome_exercicio'].'</h4>

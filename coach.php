@@ -30,7 +30,7 @@ if ($_SESSION['tipo_conta'] !== 'personal' && $_SESSION['tipo_conta'] !== 'coach
 
     <?php include __DIR__ . '/includes/sidebar_admin.php'; ?>
 
-    <main id="conteudo"><div id="conteudo-app"></div></main>
+    <main id="conteudo"></main>
 
 
 <div id="modalNovaAvaliacao" class="modal-overlay" style="display: none;">

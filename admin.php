@@ -29,7 +29,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['tipo_conta'] !== 'admin') {
 
     <?php include __DIR__ . '/includes/sidebar_admin.php'; ?>
 
-    <main id="conteudo"><div id="conteudo-app"></div></main>
+    <main id="conteudo"></main>
 
 
 <!------------------------- HTML MODAL DE NOVA AVALIAÇÃO ---------------------------->

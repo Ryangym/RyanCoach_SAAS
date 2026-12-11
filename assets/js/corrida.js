@@ -23,37 +23,47 @@
        Área de exibição
        -------------------------------------------------------------------- */
 
-    /* O #conteudo é quem rola a página neste app (o <body> é overflow:hidden).
-       Por isso a área de corrida vive DENTRO dele: se ela ficasse fora,
-       a tela não desceria e o fim do formulário ficaria cortado. */
+    /* Como funciona (e por que assim):
+
+       1. A área mora dentro do #conteudo. O <body> é overflow:hidden e quem
+          rola é o #conteudo — fora dele a tela não desceria.
+
+       2. O painel NÃO é apagado: só fica escondido por CSS enquanto a área
+          existir (ver #conteudo:has(> #area-corrida) em user.css). Assim não
+          há risco de perder o que estava na tela.
+
+       3. Fechar a corrida = remover a área do DOM. O painel reaparece
+          exatamente como estava, sem recarregar nada e sem depender de qual
+          página o usuário estava. */
+
+    var scrollPainel = 0;   // posição da rolagem do painel, para devolver ao sair
 
     function area() {
         var el = document.getElementById('area-corrida');
-        if (el) return el;
-
-        el = document.createElement('div');
-        el.id = 'area-corrida';
-        el.className = 'corrida-tela';
-        el.style.display = 'none';
-
-        var conteudo = document.getElementById('conteudo');
-        var alvo = document.getElementById('conteudo-app') || conteudo;
-        (alvo || document.body).appendChild(el);
-
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'area-corrida';
+            el.className = 'corrida-tela';
+            (document.getElementById('conteudo') || document.body).appendChild(el);
+        }
         return el;
     }
 
     function mostrarCorrida() {
-        // Esconde o conteúdo do painel, mas mantém a área de corrida visível.
-        // Se já estamos numa tela de corrida, não há o que esconder — e
-        // esconder de novo apagaria a tela.
-        var a = area();
-        if (a.style.display === 'block') return;
+        var conteudo = document.getElementById('conteudo');
 
-        var app = document.getElementById('conteudo-app');
-        if (app) app.style.display = 'none';
+        // Só guarda a rolagem na PRIMEIRA vez (na troca de telas de corrida
+        // não há painel visível para voltar).
+        if (!document.getElementById('area-corrida') && conteudo) {
+            scrollPainel = conteudo.scrollTop;
+        }
 
-        a.style.display = 'block';
+        area().style.display = 'block';
+
+        if (conteudo) {
+            conteudo.classList.remove('loading');
+            conteudo.scrollTop = 0;
+        }
     }
 
     /* ----------------------------------------------------------------------
@@ -114,17 +124,13 @@
         carregar(url);
     };
 
-    /** Fecha a área de corrida e devolve o painel como estava. */
+    /** Fecha a corrida: remove a área e o painel reaparece como estava. */
     window.corridaFechar = function () {
-        var a = area();
-        a.style.display = 'none';
-        a.innerHTML = '';
-
-        var app = document.getElementById('conteudo-app');
-        if (app) app.style.display = '';
+        var a = document.getElementById('area-corrida');
+        if (a) a.remove();
 
         var conteudo = document.getElementById('conteudo');
-        if (conteudo) conteudo.scrollTop = 0;
+        if (conteudo) conteudo.scrollTop = scrollPainel;
     };
 
     /* ----------------------------------------------------------------------

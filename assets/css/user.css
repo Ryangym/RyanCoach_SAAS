@@ -1863,7 +1863,25 @@ section {
    navegador, no meio de uma tela escura.
    ========================================================================== */
 
-.corrida-tela { width: 100%; }
+.corrida-tela {
+    width: 100%;
+    /* A área é anexada no #conteudo sem remover o que está lá. Estas regras
+       fazem o #conteudo mostrar SÓ ela enquanto ela existir — o painel fica
+       escondido, sem precisar de JS apagando elemento por elemento. */
+    position: relative;
+    z-index: 1;
+}
+
+/* Painel escondido enquanto a corrida está aberta.
+   :has() é suportado nos navegadores atuais (Chrome/Edge 105+, Safari 15.4+,
+   Firefox 121+). Em navegador antigo o painel continuaria visível acima da
+   corrida — nunca o contrário, então nada quebra. */
+#conteudo:has(> #area-corrida) > *:not(#area-corrida) {
+    display: none !important;
+}
+
+/* Nada de forçar display aqui: o JS alterna none/block para carregar as
+   telas, e uma regra !important atrapalharia esse vai e vem. */
 
 /* --- Campo base: rótulo em cima, input escuro embaixo ---------------- */
 .cr-campo {

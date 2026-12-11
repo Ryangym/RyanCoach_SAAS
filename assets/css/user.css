@@ -997,6 +997,58 @@ section {
     display: flex; justify-content: space-between; align-items: center; transition: 0.3s;
 }
 .exercise-card-edit:hover { border-color: var(--gold); background: rgba(40, 40, 40, 0.8); }
+
+/* ---------- ARRASTAR PARA REORDENAR EXERCÍCIOS ---------- */
+/* A alça (pontinhos) é o que se agarra para arrastar. Fica fora do fluxo
+   do card, discreta, e ganha destaque no hover. */
+.drag-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-width: 34px;
+    margin: -20px 12px -20px -12px;
+    padding: 0 6px;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px 0 0 12px;
+    color: #555;
+    cursor: grab;
+    touch-action: none;      /* o dedo arrasta em vez de rolar a página */
+    transition: color .2s, background .2s;
+}
+.drag-handle:hover { color: var(--gold); background: rgba(255, 186, 66, 0.07); }
+.drag-handle:active { cursor: grabbing; }
+.drag-handle i { font-size: 1rem; pointer-events: none; }
+
+/* Card inteiro arrastável: só a alça responde, então nada muda no toque */
+.exercicio-arrastavel { user-select: none; }
+
+/* Enquanto acontece o arraste */
+.arrastando-fantasma { opacity: .45; border-style: dashed !important; border-color: var(--gold) !important; }
+.arrastando-ativo { box-shadow: 0 12px 30px rgba(0, 0, 0, .55); transform: scale(1.02); }
+
+/* Durante o salvamento, dá um sinal de que está gravando */
+.salvando-ordem { opacity: .6; pointer-events: none; }
+.salvando-ordem::after {
+    content: 'salvando ordem...';
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: #000; font-size: .8rem; font-weight: 800;
+    padding: 8px 18px; border-radius: 999px; z-index: 9999;
+    text-transform: uppercase; letter-spacing: .5px;
+}
+
+/* No celular o card é coluna: a alça vira uma faixa em cima, mais fácil de acertar */
+@media (max-width: 500px) {
+    .drag-handle {
+        align-self: stretch;
+        margin: -5px -5px 8px -5px;
+        padding: 8px 0;
+        min-width: 0;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px 8px 0 0;
+    }
+}
 .ex-info h4 { color: #fff; font-size: 1.1rem; margin-bottom: 5px; font-family: 'Roboto', sans-serif; }
 .ex-meta { font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; display: block; }
 

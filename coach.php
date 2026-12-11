@@ -462,5 +462,7 @@ window.closeModal = function() {
 <script src="assets/js/main.js"></script>
 <script src="assets/js/staff.js"></script>
 <script src="assets/js/script.js"></script>
+<script src="assets/js/vendor/sortable.min.js"></script>
+<script src="assets/js/reordenar-exercicios.js"></script>
 </body>
 </html>

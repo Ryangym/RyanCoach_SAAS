@@ -1842,6 +1842,8 @@ function fecharAnimacaoDuolingo() {
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/script.js"></script>
+<script src="assets/js/vendor/sortable.min.js"></script>
+<script src="assets/js/reordenar-exercicios.js"></script>
 <script src="assets/js/gerar_pdf.js"></script>
 </body>
 </html>

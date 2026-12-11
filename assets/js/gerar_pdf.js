@@ -749,8 +749,8 @@ function renderizarTemplateCorrida(dados, nomeAluno, configCores) {
     }
 
     template.querySelector('.pdf-sheet').style.backgroundColor = fundo;
-    document.getElementById('render-aluno-nome-corrida').innerText = nomeAluno;
-    document.getElementById('render-corrida-titulo').innerText = dados.nome || 'TREINO DE CORRIDA';
+    document.getElementById('render-aluno-nome-corrida').textContent = nomeAluno;
+    document.getElementById('render-corrida-titulo').textContent = dados.nome || 'TREINO DE CORRIDA';
 
     const header = template.querySelector('#pdf-header-corrida');
     if (header) header.style.borderBottom = `4px solid ${tema}`;
@@ -778,7 +778,7 @@ function renderizarTemplateCorrida(dados, nomeAluno, configCores) {
         if (dados.fim) partes.push(`Fim: ${formatarDataBR(dados.fim)}`);
         partes.push(`${dados.total_semanas || Object.keys(dados.semanas).length} semanas`);
         partes.push(`${dados.total_sessoes || 0} sessões`);
-        blocoInfo.innerText = partes.join('   •   ');
+        blocoInfo.textContent = partes.join('   •   ');
     }
 
     const container = document.getElementById('pdf-container-corrida');
@@ -853,11 +853,21 @@ function formatarDataBR(data) {
     return `${p[2]}/${p[1]}/${p[0]}`;
 }
 
-/** Escapa texto antes de montar HTML no PDF. */
+/**
+ * Escapa texto antes de montar HTML no PDF.
+ *
+ * Não usa innerText/innerHTML de um elemento temporário: innerText depende de
+ * layout e não existe em todo ambiente, e nesse caso o texto sairia VAZIO
+ * silenciosamente. Aqui a troca é explícita.
+ */
 function escaparHtmlPDF(texto) {
-    const d = document.createElement('div');
-    d.innerText = texto == null ? '' : String(texto);
-    return d.innerHTML;
+    if (texto == null) return '';
+    return String(texto)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 function processarDownload(template, filename, orientation) {
@@ -940,6 +950,20 @@ function debugPreviewPDF() {
         const avaliacoes = JSON.parse(jsonRaw);
         template = renderizarTemplateAvaliacao(avaliacoes, nomeAluno, configCores);
         isLandscape = true; // AGORA É TRUE
+    } else if (tipo === 'corrida') {
+        // Corrida tem JSON e template próprios. Sem este desvio, o preview
+        // caía no "else" e mostrava a ficha de MUSCULAÇÃO.
+        const el = document.getElementById('json-dados-corrida');
+        let dadosCorrida = null;
+        try { dadosCorrida = JSON.parse(el ? el.value : 'null'); } catch (e) { dadosCorrida = null; }
+
+        if (!dadosCorrida || !dadosCorrida.semanas || !Object.keys(dadosCorrida.semanas).length) {
+            alert('Este plano de corrida ainda não tem sessões para gerar o PDF.');
+            return;
+        }
+
+        template = renderizarTemplateCorrida(dadosCorrida, nomeAluno, configCores);
+        isLandscape = true;   // mesmo formato do PDF: paisagem
     } else {
         const jsonRaw = document.getElementById('json-dados-treinos').value;
         const dados = JSON.parse(jsonRaw);

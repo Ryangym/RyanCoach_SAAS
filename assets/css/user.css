@@ -2296,3 +2296,23 @@ input[type="number"].cr-input::-webkit-inner-spin-button { opacity: .35; }
     line-height: 1.5;
 }
 .cr-aviso i { color: var(--gold); margin-right: 6px; }
+
+/* --- Fase da semana (corrida) --- */
+.cr-fase {
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .3px;
+    color: #bbb;
+    background: #202020;
+    border: 1px solid #2e2e2e;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-left: 6px;
+    text-transform: none;
+}
+.cr-fase-deload {
+    color: #a5b4fc;
+    background: rgba(129, 140, 248, .1);
+    border-color: rgba(129, 140, 248, .3);
+}
+.cr-semana-deload { border-color: rgba(129, 140, 248, .28); }

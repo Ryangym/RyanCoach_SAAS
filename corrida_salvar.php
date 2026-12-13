@@ -118,10 +118,12 @@ $colunas = array(
     'tipo'      => 'sessao_tipo',
     'semana'    => 'sessao_semana',
     'dia'       => 'sessao_dia',
+    'fase'      => 'sessao_fase',
     'distancia' => 'sessao_distancia',
     'duracao'   => 'sessao_duracao',
     'pace'      => 'sessao_pace',
     'zona'      => 'sessao_zona',
+    'rpe'       => 'sessao_rpe',
     'estrutura' => 'sessao_estrutura',
     'obs'       => 'sessao_obs',
 );
@@ -156,14 +158,21 @@ for ($i = 0; $i < $total; $i++) {
     $dist_raw = $v('distancia', $i);
     $dur_raw  = $v('duracao', $i);
 
+    // RPE: 1 a 10. Fora da faixa vira NULL (e não um número inválido).
+    $rpe_raw = $v('rpe', $i);
+    $rpe = ($rpe_raw === '' || !is_numeric($rpe_raw)) ? null : (int) $rpe_raw;
+    if ($rpe !== null && ($rpe < 1 || $rpe > 10)) $rpe = null;
+
     $linha = array(
         'tipo'      => $tipo,
         'semana'    => max(1, (int) ($v('semana', $i) ?: 1)),
         'dia'       => $dia,
+        'fase'      => $v('fase', $i),
         'distancia' => ($dist_raw === '' || !is_numeric($dist_raw)) ? null : (float) $dist_raw,
         'duracao'   => ($dur_raw === '' || !is_numeric($dur_raw)) ? null : (int) $dur_raw,
         'pace'      => $v('pace', $i),
         'zona'      => $v('zona', $i),
+        'rpe'       => $rpe,
         'estrutura' => $v('estrutura', $i),
         'obs'       => $v('obs', $i),
     );
@@ -218,9 +227,9 @@ try {
 
     // ---- Grava as sessões ----
     $sql_sessao = "INSERT INTO corrida_sessoes
-                    (plano_id, semana, dia_semana, tipo, distancia_km, duracao_min,
-                     pace_alvo, zona, estrutura, observacoes, ordem)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    (plano_id, semana, fase, dia_semana, tipo, distancia_km, duracao_min,
+                     pace_alvo, zona, rpe, estrutura, observacoes, ordem)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     $stmt_s = $pdo->prepare($sql_sessao);
 
     $ordem_por_semana = array();
@@ -231,12 +240,14 @@ try {
         $stmt_s->execute(array(
             $plano_id,
             $sem,
+            $s['fase'] ?: null,
             $s['dia'],
             $s['tipo'],
             $s['distancia'],
             $s['duracao'],
             $s['pace'] ?: null,
             $s['zona'] ?: null,
+            $s['rpe'],
             $s['estrutura'] ?: null,
             $s['obs'] ?: null,
             $ordem_por_semana[$sem],

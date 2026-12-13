@@ -246,6 +246,13 @@ if ($pagina === 'corrida_form') {
             </div>
           </div>';
 
+    // Sugestões de fase (datalist). O coach pode digitar outra.
+    echo '<datalist id="cr-fases">';
+    foreach (corrida_fases_sugeridas() as $f) {
+        echo '<option value="' . htmlspecialchars($f, ENT_QUOTES, 'UTF-8') . '">';
+    }
+    echo '</datalist>';
+
     echo '<form id="formCorrida" onsubmit="corridaSalvar(event)">
             <input type="hidden" name="plano_id" value="' . $editando . '">
             <input type="hidden" name="aluno_id" value="' . (int) $aluno_id . '">
@@ -404,9 +411,20 @@ if ($pagina === 'corrida_ver') {
                 }
             }
 
-            echo '<div class="cr-semana' . ($atual ? ' cr-semana-atual' : '') . '">
+            // Fase da semana (todas as sessões da semana usam a mesma)
+            $fase_semana = '';
+            foreach ($sessoes as $s) {
+                if (!empty($s['fase'])) { $fase_semana = $s['fase']; break; }
+            }
+            $eh_deload = $fase_semana !== '' && corrida_fase_eh_deload($fase_semana);
+
+            echo '<div class="cr-semana' . ($atual ? ' cr-semana-atual' : '') . ($eh_deload ? ' cr-semana-deload' : '') . '">
                     <div class="cr-semana-topo">
-                      <h3>Semana ' . (int) $num . ($atual ? ' <span class="cr-agora">• AGORA</span>' : '') . '</h3>
+                      <h3>Semana ' . (int) $num
+                        . ($fase_semana !== ''
+                            ? ' <span class="cr-fase' . ($eh_deload ? ' cr-fase-deload' : '') . '">' . $e($fase_semana) . '</span>'
+                            : '')
+                        . ($atual ? ' <span class="cr-agora">• AGORA</span>' : '') . '</h3>
                       <span class="cr-semana-qtd">' . count($sessoes) . ' sessão(ões)</span>
                     </div>';
 
@@ -435,6 +453,9 @@ if ($pagina === 'corrida_ver') {
                 }
                 if ($s['zona']) {
                     $nums[] = $e($s['zona']);
+                }
+                if (!empty($s['rpe'])) {
+                    $nums[] = 'RPE ' . (int) $s['rpe'];
                 }
 
                 if (!empty($nums)) {

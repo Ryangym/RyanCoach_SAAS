@@ -26,6 +26,39 @@ if (!function_exists('corrida_tipos')) {
         );
     }
 
+    /**
+     * Fases do macrociclo de 12 semanas.
+     *
+     * Serve de sugestão no formulário (datalist) e de ordem na visualização.
+     * Não é uma lista fechada: o coach pode escrever outra coisa.
+     */
+    function corrida_fases_sugeridas()
+    {
+        return array(
+            'Reconhecimento',
+            'Identificação',
+            'Transição',
+            'Intensificação I',
+            'Intensificação II',
+            'Intensificação III',
+            'Sobrecarga',
+            'Deload de Volume',
+            'Transição Força',
+            'Força Máxima',
+            'Pico de Força',
+            'Regenerativo',
+        );
+    }
+
+    /** A semana é de descarga? Usado só para dar destaque na tela. */
+    function corrida_fase_eh_deload($fase)
+    {
+        $f = mb_strtolower((string) $fase, 'UTF-8');
+        return (strpos($f, 'deload') !== false
+             || strpos($f, 'regener') !== false
+             || strpos($f, 'reconhec') !== false);
+    }
+
     function corrida_tipo_label($tipo)
     {
         $tipos = corrida_tipos();
@@ -171,6 +204,8 @@ if (!function_exists('corrida_tipos')) {
         $zona      = (string) ($s['zona'] ?? '');
         $estrutura = (string) ($s['estrutura'] ?? '');
         $obs       = (string) ($s['observacoes'] ?? '');
+        $fase      = (string) ($s['fase'] ?? '');
+        $rpe       = $s['rpe'] ?? '';
 
         $e = function ($v) {
             return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
@@ -202,6 +237,12 @@ if (!function_exists('corrida_tipos')) {
         }
         echo '</select></label>';
 
+        // Fase da semana (Reconhecimento, Sobrecarga, Deload...)
+        echo '<label class="cr-campo"><span>Fase</span>
+                <input type="text" name="sessao_fase[]" class="cr-input"
+                       value="' . $e($fase) . '" placeholder="Ex: Intensificação I" list="cr-fases">
+              </label>';
+
         // Km
         echo '<label class="cr-campo"><span>Km</span>
                 <input type="number" step="0.1" min="0" name="sessao_distancia[]" class="cr-input"
@@ -224,6 +265,12 @@ if (!function_exists('corrida_tipos')) {
         echo '<label class="cr-campo"><span>Zona</span>
                 <input type="text" name="sessao_zona[]" class="cr-input"
                        value="' . $e($zona) . '" placeholder="Z2">
+              </label>';
+
+        // RPE (esforço percebido, 1 a 10)
+        echo '<label class="cr-campo"><span>RPE</span>
+                <input type="number" min="1" max="10" name="sessao_rpe[]" class="cr-input"
+                       value="' . $e($rpe) . '" placeholder="1-10">
               </label>';
 
         echo '</div>';   // cr-linha-topo
@@ -250,65 +297,106 @@ if (!function_exists('corrida_tipos')) {
     }
 
     /**
-     * Modelo de 12 semanas: a estrutura do seu PDF de periodização de 5 km.
-     * Serve para o coach não começar do zero.
+     * Modelo de 12 semanas — o plano real (versão com pace e RPE).
+     *
+     * Cada semana tem uma fase, uma sessão de base na terça e uma de
+     * qualidade na quinta. Serve de ponto de partida: o coach edita o que
+     * quiser, e o aluno pode apagar as semanas que não usar.
      *
      * @return array lista de sessões no formato da tabela
      */
     function corrida_modelo_12_semanas()
     {
-        // [ semana, dia, tipo, distancia, duracao, pace, zona, estrutura, obs ]
+        // semana, fase, dia, tipo, duracao, pace, zona, rpe, estrutura, observação
         $linhas = array(
-            array(1, 2, 'leve',        null, 20, 'conversa', 'Z2', '20 min contínuo', 'Sem meta de ritmo'),
-            array(1, 4, 'intervalado', null, 24, 'forte',    'Z4', '6x (1 min forte / 2 min caminhada)', 'Forte ≠ sprint'),
-            array(2, 2, 'leve',        null, 25, 'conversa', 'Z2', '25 min contínuo', 'Sóleo alongado'),
-            array(2, 4, 'intervalado', null, 28, 'forte',    'Z4', '8x (1 min forte / 2 min caminhada)', ''),
-            array(3, 2, 'leve',        3.5,  30, 'conversa', 'Z2', '30 min contínuo (~3,5 km)', ''),
-            array(3, 4, 'intervalado', null, 30, 'forte',    'Z4', '5x (2 min forte / 2 min caminhada)', 'Forte ≠ sprint'),
-            array(4, 2, 'regenerativo',null, 20, 'bem leve', 'Z2', '20 min bem leve', 'Semana regenerativa: nada de pace'),
-            array(4, 4, 'regenerativo',null, 18, 'bem leve', 'Z2', '6x (1 min leve / 1,5 min caminhada)', 'Volume −40%'),
-            array(5, 2, 'leve',        null, 32, 'conversa', 'Z2', '32 min contínuo', 'Perna pesada: segura o leve'),
-            array(5, 4, 'intervalado', null, 32, 'forte',    'Z4', '4x (3 min forte / 2 min caminhada)', ''),
-            array(6, 2, 'leve',        4.0,  35, 'conversa', 'Z2', '35 min contínuo (~4 km)', 'Marcar o km percorrido'),
-            array(6, 4, 'intervalado', null, 34, 'forte',    'Z4', '5x (3 min forte / 2 min caminhada)', ''),
-            array(7, 2, 'leve',        4.5,  38, 'conversa', 'Z2', '38 min contínuo (4,5 km)', 'Semana mais pesada no geral'),
-            array(7, 4, 'intervalado', null, 38, 'forte',    'Z4', '3x (5 min forte / 2,5 min caminhada)', ''),
-            array(8, 2, 'regenerativo',null, 25, 'bem leve', 'Z2', '25 min leve', 'Volume −40%'),
-            array(8, 4, 'regenerativo',null, 20, 'bem leve', 'Z2', '5x (1 min leve / 1 min caminhada)', ''),
-            array(9, 2, 'leve',        5.0,  40, 'conversa', 'Z2', '40 min leve (~5 km)', '1ª vez perto dos 5 km'),
-            array(9, 4, 'intervalado', null, 45, 'forte',    'Z4', '4x (800 m forte / 2 min caminhada)', ''),
-            array(10, 2, 'teste',      5.0,  40, 'teste',    'Z4', '5 km contínuos (teste)', 'Teste de 5 km'),
-            array(10, 4, 'intervalado',null, 42, 'forte',    'Z4', '3x (1 km forte / 2,5 min caminhada)', '−1 série por exercício no Lower A'),
-            array(11, 2, 'teste',      5.0,  38, 'melhor',   'Z4', '5 km contínuos, pace melhor', ''),
-            array(11, 4, 'intervalado',null, 45, 'forte',    'Z4', '5x (1 km forte / 2 min caminhada)', 'Cansado: 4x em vez de 5'),
-            array(12, 2, 'regenerativo',null, 28, 'bem leve', 'Z2', '25–30 min leve', 'Fechar e reavaliar'),
-            array(12, 4, 'regenerativo',null, 20, 'bem leve', 'Z2', '6x (1 min leve / 1 min caminhada)', ''),
+            array(1,  'Reconhecimento',    2, 'leve',       35, '7:00–7:30/km', 'Z2', 5,
+                  '35 min · corre devagar de um jeito que dá para conversar', 'Anotar como o corpo responde'),
+            array(1,  'Reconhecimento',    4, 'intervalado', null, '5:40–5:55/km', 'Z4', 7,
+                  '6x (2 min forte / 2 min caminhada)', 'Forte ≠ sprint'),
+
+            array(2,  'Identificação',     2, 'leve',       38, '7:00–7:30/km', 'Z2', 5,
+                  '38 min · mesmo ritmo de conversa da semana 1', 'Ver se o mesmo ritmo se repete 8 vezes'),
+            array(2,  'Identificação',     4, 'intervalado', null, '5:40–5:55/km', 'Z4', 7,
+                  '8x (2 min forte / 2 min caminhada)', 'Sem cair de ritmo no fim'),
+
+            array(3,  'Transição',         2, 'leve',       40, '7:00–7:20/km', 'Z2', 5,
+                  '40 min contínuo', 'Segurar mais tempo sem precisar parar'),
+            array(3,  'Transição',         4, 'intervalado', null, '5:45–6:00/km', 'Z4', 8,
+                  '5x (3 min forte / 2 min caminhada)', ''),
+
+            array(4,  'Intensificação I',  2, 'leve',       42, '7:00–7:20/km', 'Z2', 5,
+                  '42 min (~5,5 km) contínuo', 'Primeiros 1 km forte'),
+            array(4,  'Intensificação I',  4, 'intervalado', null, '5:40–5:55/km', 'Z4', 8,
+                  '4x (1 km forte / 2 min caminhada)', 'Último termina igual ao primeiro, com boa postura'),
+
+            array(5,  'Intensificação II', 2, 'leve',       45, '7:00–7:20/km', 'Z2', 5,
+                  '45 min contínuo', 'Mesmo ritmo da semana 4, com um bloco a mais'),
+            array(5,  'Intensificação II', 4, 'intervalado', null, '5:40–5:55/km', 'Z4', 8,
+                  '5x (1 km forte / 2 min caminhada)', ''),
+
+            array(6,  'Intensificação III', 2, 'leve',      48, '7:05–7:25/km', 'Z2', 6,
+                  '48 min (~6,5 km) contínuo', 'Aguentar mais tempo no forte sem acelerar no começo'),
+            array(6,  'Intensificação III', 4, 'intervalado', null, '5:50–6:00/km', 'Z4', 8,
+                  '3x (1,5 km forte / 2 min caminhada)', ''),
+
+            array(7,  'Sobrecarga',        2, 'leve',       50, '7:05–7:25/km', 'Z2', 6,
+                  '50 min (~7 km) contínuo', 'Semana mais pesada da corrida'),
+            array(7,  'Sobrecarga',        4, 'intervalado', null, '5:50–6:00/km', 'Z4', 8,
+                  '4x (1,5 km forte / 2 min caminhada)', 'Forte e constante, sem sprint'),
+
+            array(8,  'Deload de Volume',  2, 'regenerativo', 30, '7:45–8:15/km', 'Z2', 4,
+                  '30 min bem leve', 'Aliviar: menos tempo, nada de ritmo'),
+            array(8,  'Deload de Volume',  4, 'regenerativo', null, '7:30–8:00/km', 'Z3', 5,
+                  '5x (1 min forte / 1,5 min caminhada)', ''),
+
+            array(9,  'Transição Força',   2, 'leve',       50, '7:05–7:25/km', 'Z2', 6,
+                  '50 min (~7 km) contínuo', 'Blocos longos em ritmo constante, sem correr no máximo'),
+            array(9,  'Transição Força',   4, 'tempo',      null, '5:55–6:05/km', 'Z4', 8,
+                  '3x (2 km forte / 2 min caminhada)', ''),
+
+            array(10, 'Força Máxima',      2, 'teste',      30, '6:20–6:40/km', 'Z4', 6,
+                  '5 km em ritmo constante (teste)', 'Ritmo firme e igual do começo ao fim'),
+            array(10, 'Força Máxima',      4, 'intervalado', null, '5:10–5:25/km', 'Z4', 8,
+                  '4x (800 m forte / 2 min caminhada)', 'Semana mais pesada na academia'),
+
+            array(11, 'Pico de Força',     2, 'leve',       40, '7:00–7:30/km', 'Z2', 5,
+                  '40 min contínuo', 'A academia é o foco. A corrida só mantém o que já conquistou'),
+            array(11, 'Pico de Força',     4, 'intervalado', null, '5:40–5:55/km', 'Z4', 8,
+                  '3x (1 km forte / 2 min caminhada)', ''),
+
+            array(12, 'Regenerativo',      2, 'regenerativo', 30, '7:45–8:15/km', 'Z2', 4,
+                  '30 min bem leve', 'Soltar o corpo, ver o que melhorou e escolher o próximo objetivo'),
+            array(12, 'Regenerativo',      4, 'regenerativo', null, '7:30–8:00/km', 'Z3', 5,
+                  '6x (1 min forte / 1 min caminhada)', ''),
         );
 
         $ordem = array();
         $sessoes = array();
 
         foreach ($linhas as $l) {
-            list($semana, $dia, $tipo, $dist, $dur, $pace, $zona, $estrutura, $obs) = $l;
+            list($semana, $fase, $dia, $tipo, $dur, $pace, $zona, $rpe, $estrutura, $obs) = $l;
 
             $ordem[$semana] = ($ordem[$semana] ?? 0) + 1;
 
             $sessoes[] = array(
-                'semana'         => $semana,
-                'dia_semana'     => $dia,
-                'tipo'           => $tipo,
-                'distancia_km'   => $dist,
-                'duracao_min'    => $dur,
-                'pace_alvo'      => $pace,
-                'zona'           => $zona,
-                'estrutura'      => $estrutura,
-                'observacoes'    => $obs,
-                'ordem'          => $ordem[$semana],
+                'semana'       => $semana,
+                'fase'         => $fase,
+                'dia_semana'   => $dia,
+                'tipo'         => $tipo,
+                'distancia_km' => null,
+                'duracao_min'  => $dur,
+                'pace_alvo'    => $pace,
+                'zona'         => $zona,
+                'rpe'          => $rpe,
+                'estrutura'    => $estrutura,
+                'observacoes'  => $obs,
+                'ordem'        => $ordem[$semana],
             );
         }
 
         return $sessoes;
     }
+
     /* ======================================================================
      *  PDF
      * ====================================================================== */
@@ -318,7 +406,8 @@ if (!function_exists('corrida_tipos')) {
      *
      * Formato:
      *   { nome, inicio, fim, total_semanas, total_sessoes,
-     *     semanas: { 1: [ {dia, tipo, ...}, ... ], 2: [...] } }
+     *     fase_por_semana: { 1: 'Reconhecimento', ... },
+     *     semanas: { 1: [ {dia, tipo, fase, rpe, ...}, ... ], 2: [...] } }
      */
     function corrida_dados_pdf($pdo, $plano)
     {
@@ -326,11 +415,15 @@ if (!function_exists('corrida_tipos')) {
         $totais     = corrida_totais($por_semana);
 
         $semanas = array();
+        $fase_por_semana = array();
+
         foreach ($por_semana as $num => $sessoes) {
             foreach ($sessoes as $s) {
                 $semanas[$num][] = array(
                     'dia'          => corrida_dia_curto($s['dia_semana']),
                     'tipo'         => $s['tipo'],
+                    'fase'         => $s['fase'] ?? null,
+                    'rpe'          => $s['rpe'] ?? null,
                     'distancia_km' => $s['distancia_km'],
                     'duracao_min'  => $s['duracao_min'],
                     'pace_alvo'    => $s['pace_alvo'],
@@ -338,16 +431,22 @@ if (!function_exists('corrida_tipos')) {
                     'estrutura'    => $s['estrutura'],
                     'observacoes'  => $s['observacoes'],
                 );
+
+                // A fase é por semana: pega a primeira que aparecer.
+                if (!isset($fase_por_semana[$num]) && !empty($s['fase'])) {
+                    $fase_por_semana[$num] = $s['fase'];
+                }
             }
         }
 
         return array(
-            'nome'          => $plano['nome'],
-            'inicio'        => $plano['data_inicio'],
-            'fim'           => $plano['data_fim'],
-            'total_semanas' => $totais['semanas'],
-            'total_sessoes' => $totais['sessoes'],
-            'semanas'       => $semanas,
+            'nome'            => $plano['nome'],
+            'inicio'          => $plano['data_inicio'],
+            'fim'             => $plano['data_fim'],
+            'total_semanas'   => $totais['semanas'],
+            'total_sessoes'   => $totais['sessoes'],
+            'fase_por_semana' => $fase_por_semana,
+            'semanas'         => $semanas,
         );
     }
 }

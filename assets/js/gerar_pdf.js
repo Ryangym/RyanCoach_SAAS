@@ -799,8 +799,11 @@ function renderizarTemplateCorrida(dados, nomeAluno, configCores) {
             const coluna = document.createElement('div');
             coluna.className = 'corrida-pdf-semana';
 
+            // Fase da semana (o plano de 12 semanas muda de bloco a cada semana)
+            const faseSemana = (dados.fase_por_semana && dados.fase_por_semana[semana]) || '';
+
             let html = `<div class="corrida-pdf-semana-titulo" style="background:${tema};">
-                            SEMANA ${semana}
+                            SEMANA ${semana}${faseSemana ? ' · ' + escaparHtmlPDF(faseSemana).toUpperCase() : ''}
                         </div>`;
 
             (dados.semanas[semana] || []).forEach(s => {
@@ -813,6 +816,7 @@ function renderizarTemplateCorrida(dados, nomeAluno, configCores) {
                 if (s.duracao_min) nums.push(`${s.duracao_min} min`);
                 if (s.pace_alvo) nums.push(`pace ${s.pace_alvo}`);
                 if (s.zona) nums.push(s.zona);
+                if (s.rpe) nums.push(`RPE ${s.rpe}`);
 
                 html += `<div class="corrida-pdf-sessao" style="border-left:3px solid ${cor};">
                             <div class="corrida-pdf-sessao-topo">

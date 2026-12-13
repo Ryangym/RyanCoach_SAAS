@@ -454,8 +454,10 @@ if ($pagina === 'corrida_ver') {
                 if ($s['zona']) {
                     $nums[] = $e($s['zona']);
                 }
-                if (!empty($s['rpe'])) {
-                    $nums[] = 'RPE ' . (int) $s['rpe'];
+                // RPE é texto (pode ser faixa: "4–5"). NÃO usar (int) aqui —
+                // (int) '4–5' viraria 4 e a faixa desapareceria.
+                if ($s['rpe'] !== null && $s['rpe'] !== '') {
+                    $nums[] = 'RPE ' . $e($s['rpe']);
                 }
 
                 if (!empty($nums)) {

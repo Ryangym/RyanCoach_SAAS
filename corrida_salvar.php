@@ -158,10 +158,14 @@ for ($i = 0; $i < $total; $i++) {
     $dist_raw = $v('distancia', $i);
     $dur_raw  = $v('duracao', $i);
 
-    // RPE: 1 a 10. Fora da faixa vira NULL (e não um número inválido).
-    $rpe_raw = $v('rpe', $i);
-    $rpe = ($rpe_raw === '' || !is_numeric($rpe_raw)) ? null : (int) $rpe_raw;
-    if ($rpe !== null && ($rpe < 1 || $rpe > 10)) $rpe = null;
+    // RPE agora é TEXTO: aceita faixa ("4–5", "6–6,5", "7–8"), que é como o
+    // plano de 12 semanas prescreve o esforço.
+    // Aqui só limpamos: tira espaços nas pontas e limita o tamanho da coluna.
+    $rpe = $v('rpe', $i);
+    if ($rpe !== '') {
+        $rpe = mb_substr($rpe, 0, 12, 'UTF-8');
+    }
+    $rpe = ($rpe === '') ? null : $rpe;
 
     $linha = array(
         'tipo'      => $tipo,

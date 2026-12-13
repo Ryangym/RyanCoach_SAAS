@@ -267,10 +267,10 @@ if (!function_exists('corrida_tipos')) {
                        value="' . $e($zona) . '" placeholder="Z2">
               </label>';
 
-        // RPE (esforço percebido, 1 a 10)
+        // RPE (esforço percebido). Texto porque o plano usa faixa: "4–5", "6–6,5".
         echo '<label class="cr-campo"><span>RPE</span>
-                <input type="number" min="1" max="10" name="sessao_rpe[]" class="cr-input"
-                       value="' . $e($rpe) . '" placeholder="1-10">
+                <input type="text" name="sessao_rpe[]" class="cr-input" maxlength="12"
+                       value="' . $e($rpe) . '" placeholder="4–5">
               </label>';
 
         echo '</div>';   // cr-linha-topo
@@ -308,66 +308,80 @@ if (!function_exists('corrida_tipos')) {
     function corrida_modelo_12_semanas()
     {
         // semana, fase, dia, tipo, duracao, pace, zona, rpe, estrutura, observação
+        // RPE em TEXTO: o plano usa faixa ("4–5", "6–6,5")
+        // A quinta segue o formato: Nx (distância ou tempo · pace · RPE / recuperação)
         $linhas = array(
-            array(1,  'Reconhecimento',    2, 'leve',       35, '7:00–7:30/km', 'Z2', 5,
-                  '35 min · corre devagar de um jeito que dá para conversar', 'Anotar como o corpo responde'),
-            array(1,  'Reconhecimento',    4, 'intervalado', null, '5:40–5:55/km', 'Z4', 7,
-                  '6x (2 min forte / 2 min caminhada)', 'Forte ≠ sprint'),
+            array(1,  'Reconhecimento',     2, 'leve',        35, '7:00–7:30/km', 'Z2', '4–5',
+                  '35 min contínuo',
+                  'Correr devagar de um jeito que dê para conversar. Anotar como o corpo responde.'),
+            array(1,  'Reconhecimento',     4, 'intervalado', null, '5:40–5:55/km', 'Z4', '7',
+                  '6x (2 min · 5:40–5:55/km · RPE 7 / 2 min caminhada)', ''),
 
-            array(2,  'Identificação',     2, 'leve',       38, '7:00–7:30/km', 'Z2', 5,
-                  '38 min · mesmo ritmo de conversa da semana 1', 'Ver se o mesmo ritmo se repete 8 vezes'),
-            array(2,  'Identificação',     4, 'intervalado', null, '5:40–5:55/km', 'Z4', 7,
-                  '8x (2 min forte / 2 min caminhada)', 'Sem cair de ritmo no fim'),
+            array(2,  'Identificação',      2, 'leve',        38, '7:00–7:30/km', 'Z2', '4–5',
+                  '38 min contínuo',
+                  'Ver se o mesmo ritmo forte se repete 8 vezes sem cair.'),
+            array(2,  'Identificação',      4, 'intervalado', null, '5:40–5:55/km', 'Z4', '7',
+                  '8x (2 min · 5:40–5:55/km · RPE 7 / 2 min caminhada)', ''),
 
-            array(3,  'Transição',         2, 'leve',       40, '7:00–7:20/km', 'Z2', 5,
-                  '40 min contínuo', 'Segurar mais tempo sem precisar parar'),
-            array(3,  'Transição',         4, 'intervalado', null, '5:45–6:00/km', 'Z4', 8,
-                  '5x (3 min forte / 2 min caminhada)', ''),
+            array(3,  'Transição',          2, 'leve',        40, '7:00–7:20/km', 'Z2', '5',
+                  '40 min contínuo',
+                  'Segurar mais tempo no forte sem precisar parar.'),
+            array(3,  'Transição',          4, 'intervalado', null, '5:45–6:00/km', 'Z4', '8',
+                  '5x (3 min · 5:45–6:00/km · RPE 8 / 2 min caminhada)', ''),
 
-            array(4,  'Intensificação I',  2, 'leve',       42, '7:00–7:20/km', 'Z2', 5,
-                  '42 min (~5,5 km) contínuo', 'Primeiros 1 km forte'),
-            array(4,  'Intensificação I',  4, 'intervalado', null, '5:40–5:55/km', 'Z4', 8,
-                  '4x (1 km forte / 2 min caminhada)', 'Último termina igual ao primeiro, com boa postura'),
+            array(4,  'Intensificação I',   2, 'leve',        42, '7:00–7:20/km', 'Z2', '5',
+                  '42 min contínuo (~5,5 km)',
+                  'Primeiros 1 km forte. O último termina igual ao primeiro, com boa postura.'),
+            array(4,  'Intensificação I',   4, 'intervalado', null, '5:40–5:55/km', 'Z4', '8',
+                  '4x (1 km · 5:40–5:55/km · RPE 8 / 2 min caminhada)', ''),
 
-            array(5,  'Intensificação II', 2, 'leve',       45, '7:00–7:20/km', 'Z2', 5,
-                  '45 min contínuo', 'Mesmo ritmo da semana 4, com um bloco a mais'),
-            array(5,  'Intensificação II', 4, 'intervalado', null, '5:40–5:55/km', 'Z4', 8,
-                  '5x (1 km forte / 2 min caminhada)', ''),
+            array(5,  'Intensificação II',  2, 'leve',        45, '7:00–7:20/km', 'Z2', '5',
+                  '45 min contínuo',
+                  'Mesmo ritmo da semana 4, com um bloco a mais.'),
+            array(5,  'Intensificação II',  4, 'intervalado', null, '5:40–5:55/km', 'Z4', '8',
+                  '5x (1 km · 5:40–5:55/km · RPE 8 / 2 min caminhada)', ''),
 
-            array(6,  'Intensificação III', 2, 'leve',      48, '7:05–7:25/km', 'Z2', 6,
-                  '48 min (~6,5 km) contínuo', 'Aguentar mais tempo no forte sem acelerar no começo'),
-            array(6,  'Intensificação III', 4, 'intervalado', null, '5:50–6:00/km', 'Z4', 8,
-                  '3x (1,5 km forte / 2 min caminhada)', ''),
+            array(6,  'Intensificação III', 2, 'leve',        48, '7:05–7:25/km', 'Z2', '5–6',
+                  '48 min contínuo (~6,5 km)',
+                  'Aguentar mais tempo no forte sem acelerar no começo.'),
+            array(6,  'Intensificação III', 4, 'intervalado', null, '5:50–6:00/km', 'Z4', '8',
+                  '3x (1,5 km · 5:50–6:00/km · RPE 8 / 2 min caminhada)', ''),
 
-            array(7,  'Sobrecarga',        2, 'leve',       50, '7:05–7:25/km', 'Z2', 6,
-                  '50 min (~7 km) contínuo', 'Semana mais pesada da corrida'),
-            array(7,  'Sobrecarga',        4, 'intervalado', null, '5:50–6:00/km', 'Z4', 8,
-                  '4x (1,5 km forte / 2 min caminhada)', 'Forte e constante, sem sprint'),
+            array(7,  'Sobrecarga',         2, 'leve',        50, '7:05–7:25/km', 'Z2', '5–6',
+                  '50 min contínuo (~7 km)',
+                  'Semana mais pesada da corrida. Forte e constante, sem sprint.'),
+            array(7,  'Sobrecarga',         4, 'intervalado', null, '5:50–6:00/km', 'Z4', '8',
+                  '4x (1,5 km · 5:50–6:00/km · RPE 8 / 2 min caminhada)', ''),
 
-            array(8,  'Deload de Volume',  2, 'regenerativo', 30, '7:45–8:15/km', 'Z2', 4,
-                  '30 min bem leve', 'Aliviar: menos tempo, nada de ritmo'),
-            array(8,  'Deload de Volume',  4, 'regenerativo', null, '7:30–8:00/km', 'Z3', 5,
-                  '5x (1 min forte / 1,5 min caminhada)', ''),
+            array(8,  'Deload de Volume',   2, 'regenerativo', 30, '7:45–8:15/km', 'Z2', '3–4',
+                  '30 min bem leve',
+                  'Aliviar: menos tempo, nada de ritmo.'),
+            array(8,  'Deload de Volume',   4, 'regenerativo', null, '7:30–8:00/km', 'Z3', '5',
+                  '5x (1 min · 7:30–8:00/km · RPE 5 / 1,5 min caminhada)', ''),
 
-            array(9,  'Transição Força',   2, 'leve',       50, '7:05–7:25/km', 'Z2', 6,
-                  '50 min (~7 km) contínuo', 'Blocos longos em ritmo constante, sem correr no máximo'),
-            array(9,  'Transição Força',   4, 'tempo',      null, '5:55–6:05/km', 'Z4', 8,
-                  '3x (2 km forte / 2 min caminhada)', ''),
+            array(9,  'Transição Força',    2, 'leve',        50, '7:05–7:25/km', 'Z2', '5–6',
+                  '50 min contínuo (~7 km)',
+                  'Blocos longos em ritmo constante, sem correr no máximo.'),
+            array(9,  'Transição Força',    4, 'tempo',       null, '5:55–6:05/km', 'Z4', '7–8',
+                  '3x (2 km · 5:55–6:05/km · RPE 7–8 / 2 min caminhada)', ''),
 
-            array(10, 'Força Máxima',      2, 'teste',      30, '6:20–6:40/km', 'Z4', 6,
-                  '5 km em ritmo constante (teste)', 'Ritmo firme e igual do começo ao fim'),
-            array(10, 'Força Máxima',      4, 'intervalado', null, '5:10–5:25/km', 'Z4', 8,
-                  '4x (800 m forte / 2 min caminhada)', 'Semana mais pesada na academia'),
+            array(10, 'Força Máxima',       2, 'teste',       null, '6:20–6:40/km', 'Z4', '6–6,5',
+                  '5 km em ritmo constante',
+                  'Semana mais pesada na academia. Na corrida, ritmo firme e igual do começo ao fim.'),
+            array(10, 'Força Máxima',       4, 'intervalado', null, '5:10–5:25/km', 'Z4', '8',
+                  '4x (800 m · 5:10–5:25/km · RPE 8 / 2 min caminhada)', ''),
 
-            array(11, 'Pico de Força',     2, 'leve',       40, '7:00–7:30/km', 'Z2', 5,
-                  '40 min contínuo', 'A academia é o foco. A corrida só mantém o que já conquistou'),
-            array(11, 'Pico de Força',     4, 'intervalado', null, '5:40–5:55/km', 'Z4', 8,
-                  '3x (1 km forte / 2 min caminhada)', ''),
+            array(11, 'Pico de Força',      2, 'leve',        40, '7:00–7:30/km', 'Z2', '4–5',
+                  '40 min contínuo',
+                  'A academia é o foco. A corrida só mantém o que já conquistou.'),
+            array(11, 'Pico de Força',      4, 'intervalado', null, '5:40–5:55/km', 'Z4', '8',
+                  '3x (1 km · 5:40–5:55/km · RPE 8 / 2 min caminhada)', ''),
 
-            array(12, 'Regenerativo',      2, 'regenerativo', 30, '7:45–8:15/km', 'Z2', 4,
-                  '30 min bem leve', 'Soltar o corpo, ver o que melhorou e escolher o próximo objetivo'),
-            array(12, 'Regenerativo',      4, 'regenerativo', null, '7:30–8:00/km', 'Z3', 5,
-                  '6x (1 min forte / 1 min caminhada)', ''),
+            array(12, 'Regenerativo',       2, 'regenerativo', 30, '7:45–8:15/km', 'Z2', '3–4',
+                  '30 min bem leve',
+                  'Soltar o corpo, ver o que melhorou e escolher o próximo objetivo.'),
+            array(12, 'Regenerativo',       4, 'regenerativo', null, '7:30–8:00/km', 'Z3', '5',
+                  '6x (1 min · 7:30–8:00/km · RPE 5 / 1 min caminhada)', ''),
         );
 
         $ordem = array();
@@ -383,7 +397,8 @@ if (!function_exists('corrida_tipos')) {
                 'fase'         => $fase,
                 'dia_semana'   => $dia,
                 'tipo'         => $tipo,
-                'distancia_km' => null,
+                // O teste de 5 km da S10 tem distância fixa, sem minutos.
+                'distancia_km' => ($tipo === 'teste') ? 5.00 : null,
                 'duracao_min'  => $dur,
                 'pace_alvo'    => $pace,
                 'zona'         => $zona,

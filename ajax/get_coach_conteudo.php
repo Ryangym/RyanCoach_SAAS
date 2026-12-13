@@ -19,6 +19,10 @@ $pagina = $_GET['pagina'] ?? 'dashboard';
 $nome_user = $_SESSION['user_nome'] ?? 'Coach';
 $primeiro_nome = explode(' ', trim($nome_user))[0];
 
+// Gera/guarda o token CSRF enquanto a sessão ainda está aberta
+// (o formulário desta tela é montado depois do close).
+csrf_token();
+
 session_write_close();
 
 switch ($pagina) {

@@ -23,6 +23,11 @@ $primeiro_nome_admin = strtoupper($partes_admin[0]);
 // CSRF antes de fechar a sessão: o token vive nela.
 require_once __DIR__ . '/../helpers/csrf.php';
 
+// Gera/guarda o token enquanto a sessão ainda está aberta.
+// Sem isto, se esta for a primeira visita do usuário, o token só nasceria
+// depois do close e não seria salvo — o formulário viria sem campo.
+csrf_token();
+
 session_write_close();
 
 switch ($pagina) {

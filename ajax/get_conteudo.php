@@ -32,6 +32,10 @@ $micro_req   = $_GET['micro_id'] ?? null;   // Usado no Visualizar Treino
 $nome = explode(' ', trim($_SESSION['user_nome'] ?? 'Atleta'));
 $primeiro_nome = strtoupper($nome[0]);
 
+// Gera/guarda o token CSRF enquanto a sessão ainda está aberta
+// (os formulários desta tela são montados depois do close).
+csrf_token();
+
 session_write_close();
 
 switch ($pagina) {

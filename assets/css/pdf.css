@@ -811,3 +811,84 @@
     letter-spacing: 0.8px; 
     font-family: 'Orbitron', sans-serif; 
 }
+/* ==========================================================================
+   PDF DE CORRIDA (paisagem)
+   --------------------------------------------------------------------------
+   Uma "página" = até 4 semanas lado a lado. Cada semana é uma coluna com
+   as sessões empilhadas. Não reaproveita .perio-* para não arriscar o
+   layout do PDF de periodização.
+   ========================================================================== */
+
+.corrida-pdf-pagina {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.corrida-pdf-semana {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 1px solid #333;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .02);
+}
+
+.corrida-pdf-semana-titulo {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-align: center;
+    padding: 4px 6px;
+    color: #000;
+}
+
+.corrida-pdf-sessao {
+    padding: 6px 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, .05);
+    background: rgba(255, 255, 255, .015);
+}
+
+.corrida-pdf-sessao:last-child { border-bottom: none; }
+
+.corrida-pdf-sessao-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 8.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.corrida-pdf-dia {
+    color: #999;
+    font-size: 8px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, .06);
+    padding: 1px 5px;
+    border-radius: 999px;
+}
+
+.corrida-pdf-nums {
+    font-size: 8.5px;
+    color: #ddd;
+    margin-top: 3px;
+}
+
+.corrida-pdf-estrutura {
+    font-size: 9px;
+    color: #fff;
+    margin-top: 3px;
+    line-height: 1.3;
+}
+
+.corrida-pdf-obs {
+    font-size: 7.5px;
+    color: #888;
+    font-style: italic;
+    margin-top: 3px;
+    line-height: 1.25;
+}

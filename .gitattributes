@@ -43,3 +43,6 @@
 
 # --- SQL de backup (grande, não precisa de diff) ---
 *.sql       binary
+
+# --- Migrações: pequenas e feitas à mão, precisam aparecer no diff ---
+_migracoes/*.sql  -binary text

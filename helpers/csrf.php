@@ -24,11 +24,37 @@
 
 if (!function_exists('csrf_token')) {
 
-    /** Gera (uma vez por sessão) e devolve o token atual. */
+    /**
+     * Gera (uma vez por sessão) e devolve o token atual.
+     *
+     * ATENÇÃO — não volte a exigir sessão ATIVA aqui.
+     *
+     * As telas carregadas por ajax (get_admin_conteudo.php, get_conteudo.php e
+     * get_coach_conteudo.php) fazem session_write_close() no topo, para soltar
+     * o arquivo de sessão enquanto consultam o banco. Depois disso o
+     * session_status() vira PHP_SESSION_NONE, mas $_SESSION continua legível em
+     * memória — é o que basta para montar o <form>.
+     *
+     * Antes esta função devolvia '' nesse estado, então csrf_field() saía vazio
+     * e TODO formulário dessas telas era enviado sem token. O action recusava
+     * com 419 ("Sua sessão expirou...") e recarregar a página não resolvia,
+     * porque o formulário nascia sem o campo. Era o erro ao salvar o
+     * vencimento do plano em Admin > Alunos.
+     */
     function csrf_token()
     {
-        if (session_status() === PHP_SESSION_NONE) {
+        // Sessão iniciada? $_SESSION existe mesmo depois do session_write_close().
+        if (!isset($_SESSION) || !is_array($_SESSION)) {
             return '';
+        }
+
+        // Token já calculado nesta requisição? Devolve o mesmo.
+        // Isto garante que o <form> e o <meta name="csrf-token"> (usado pelo
+        // window.CSRF_TOKEN) recebam SEMPRE o mesmo valor, mesmo quando a
+        // sessão já foi fechada e o valor não pode mais ser gravado no arquivo.
+        $memo = csrf_token_memo();
+        if ($memo !== null) {
+            return $memo;
         }
 
         if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
@@ -40,7 +66,25 @@ if (!function_exists('csrf_token')) {
             }
         }
 
+        csrf_token_memo($_SESSION['csrf_token']);
         return $_SESSION['csrf_token'];
+    }
+
+    /**
+     * Guarda o token em memória para a requisição atual.
+     * Sem argumento: devolve o que está guardado (ou null).
+     * Com argumento: guarda.
+     */
+    function csrf_token_memo($valor = null)
+    {
+        static $guardado = null;
+
+        if ($valor !== null) {
+            $guardado = (string) $valor;
+            return $guardado;
+        }
+
+        return $guardado;
     }
 
     /** Campo hidden pronto para colocar dentro do <form>. */
